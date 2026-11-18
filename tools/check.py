@@ -9,6 +9,10 @@
   解説の「正解は〜」が正解と一致するか / 項目タグの形式
 - 長文: 1セット2〜5問 / 選択肢4つで重複なし / 根拠の文が本文にそのまま存在するか /
   Part 6 の空所番号が本文にあるか / 解説の有無
+- 複数の文書（reading_p7m.js）: 文書が2つか3つ / 5問 / 文書ごとの訳がある /
+  根拠（文字列か、文字列のリスト）がどれかの文書にそのまま存在するか /
+  2つ以上の文書を照らし合わせる設問（根拠が別々の文書にある設問）が1問以上あるか
+- 長文の根拠どうしが一部だけ重なっていないか（重なると、答えたあとに片方の文に印が付かない）
 - リスニング: Part 2 は選択肢3つで重複なし / Part 3 は選択肢4つ・根拠の文が会話にそのまま存在するか
 - 用語: 解説の【用語】がすべて用語集にあるか / 用語集の語がどこかで使われているか
 - 日本語訳: すべての問題・本文・会話に訳があるか / 訳の数（設問数・発言数）が合っているか
@@ -121,13 +125,41 @@ for where, it in p5:
 
 # ---------- 長文 ----------
 sets = [(f"reading_p6.js#{i + 1}", r) for i, r in enumerate(load("reading_p6.js", "READING"))]
-for f in ("reading_p7.js", "reading_p7b.js"):
+for f in ("reading_p7.js", "reading_p7b.js", "reading_p7m.js"):
     sets += [(f"{f}#{i + 1}", r) for i, r in enumerate(load(f, "READING"))]
 titles = set()
 for where, r in sets:
-    for k in ("type", "genre", "title", "text", "qs"):
+    docs = r.get("docs")
+    for k in ("type", "genre", "title", "qs") + (() if docs else ("text",)):
         if k not in r:
             err(where, f"{k} がない")
+    if docs:
+        if not (isinstance(docs, list) and len(docs) in (2, 3) and all(isinstance(d, list) and len(d) == 2 and d[1].strip() for d in docs)):
+            err(where, "docs は [[種類, 本文], …] で2つか3つ")
+            continue
+        if r.get("type") != "p7":
+            err(where, "複数の文書は type が p7")
+        if len(r["qs"]) != 5:
+            err(where, f"複数の文書のセットは5問（{len(r['qs'])}問）")
+        r["text"] = "\n\n".join(d[1] for d in docs)
+        cross = 0
+        for j, q in enumerate(r["qs"]):
+            evs = q[2] if isinstance(q[2], list) else [q[2]]
+            hit = set()
+            for ev in evs:
+                found = [k for k, d in enumerate(docs) if ev and ev in d[1]]
+                if not found:
+                    err(f"{where} Q{j + 1}", f"根拠の文がどの文書にも見つからない: {ev[:40]}")
+                hit.update(found[:1])
+            if len(hit) >= 2:
+                cross += 1
+        if cross == 0:
+            err(where, "文書を照らし合わせる設問（根拠が2つ以上の文書にある設問）がない")
+        jd = (r.get("ja") or {}).get("docs", [])
+        if len(jd) != len(docs):
+            err(where, "文書の訳の数が文書の数と違う")
+        for k, t in enumerate(jd):
+            ja_ok(f"{where} 文書{k + 1}", t, "文書の訳")
     if r.get("type") not in ("p6", "p7"):
         err(where, "type は p6 か p7")
     if r["title"] in titles:
@@ -142,7 +174,10 @@ for where, r in sets:
             continue
         qs, opts, ev, ex = q[:4]
         unique_opts(w, opts, 4)
-        if not ev or ev not in r["text"]:
+        if isinstance(ev, list):
+            if not docs:
+                err(w, "根拠をリストにできるのは複数の文書のセットだけ")
+        elif not ev or ev not in r["text"]:
             err(w, f"根拠の文が本文に見つからない: {ev[:40]}")
         mm = re.match(r"\((\d)\)", qs)
         if mm and not re.search(r"\(%s\) ?_{3,}" % mm.group(1), r["text"]):
@@ -154,8 +189,21 @@ for where, r in sets:
         if len(q) == 5 and not re.fullmatch(r"[a-z]+/[^/]+", q[4]):
             err(w, f"タグの形式が不正: {q[4]}")
         terms_in(w, ex)
+    # 根拠どうしが一部だけ重なっていると、片方に印が付かない（片方がもう片方を丸ごと含むのはよい）
+    spans = []
+    for q in r["qs"]:
+        if isinstance(q, list) and len(q) >= 3:
+            for ev in (q[2] if isinstance(q[2], list) else [q[2]]):
+                k = r["text"].find(ev) if ev else -1
+                if k >= 0:
+                    spans.append((k, k + len(ev), ev))
+    for a in spans:
+        for b in spans:
+            if a[0] < b[0] < a[1] < b[1]:
+                err(where, f"根拠どうしが一部だけ重なっている: 「{a[2][:30]}」と「{b[2][:30]}」")
     ja = r.get("ja") or {}
-    ja_ok(where, ja.get("text"), "本文の訳")
+    if not docs:
+        ja_ok(where, ja.get("text"), "本文の訳")
     if len(ja.get("qs", [])) != len(r["qs"]):
         err(where, "設問の訳の数が設問数と違う")
     for j, t in enumerate(ja.get("qs", [])):
@@ -239,7 +287,9 @@ print("## 問題データの件数")
 print(f"- Part 5: {len(p5)}問")
 for c in CATS:
     print(f"  - {CATS[c]}: {cat_count[c]}問（{cat_count[c] * 100 / max(1, len(p5)):.0f}%）")
-print(f"- Part 6: {sum(1 for _, r in sets if r['type'] == 'p6')}セット / Part 7: {sum(1 for _, r in sets if r['type'] == 'p7')}セット（計{len(sets)}セット・{n_rd_q}問）")
+n_multi = Counter(len(r["docs"]) for _, r in sets if r.get("docs"))
+n_p7 = sum(1 for _, r in sets if r['type'] == 'p7')
+print(f"- Part 6: {sum(1 for _, r in sets if r['type'] == 'p6')}セット / Part 7: {n_p7}セット（1つの文書 {n_p7 - sum(n_multi.values())}・2つの文書 {n_multi[2]}・3つの文書 {n_multi[3]}）（計{len(sets)}セット・{n_rd_q}問）")
 print(f"- リスニング: Part 2 {len(lis['p2'])}問 + Part 3 {len(lis['p3'])}会話{n_p3_q}問（計{len(lis['p2']) + n_p3_q}問）")
 print(f"- 用語集: {len(gloss)}語")
 print(f"- 文法の小項目: {len(tag_count)}種類")

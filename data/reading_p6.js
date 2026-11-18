@@ -589,7 +589,7 @@ window.READING = (window.READING || []).concat([
     "Our café serves lunch from 11:30 A.M.",
     "Video conference systems are becoming more common."
    ],
-   "must be made at least 48 hours in advance",
+   "at least 48 hours in advance",
    "直前は『変更は48時間前までに』という規則。続くのは『それ以降のキャンセルは料金がかかる場合がある』という補足が自然。開業年・カフェ・一般論は予約の規則の流れから外れる。",
    "rd/文挿入"
   ]
@@ -920,6 +920,314 @@ window.READING = (window.READING || []).concat([
    [
     "(4) に入る文",
     "質問があれば、内線4400のITヘルプデスクにご連絡ください。"
+   ]
+  ]
+ }
+},
+{
+ "type": "p6",
+ "genre": "メール",
+ "title": "ポイント制度の変更",
+ "text": "To: Valued Members\nFrom: Corbin Coffee Rewards\nSubject: Changes to our rewards program\n\nThank you for being a member of Corbin Coffee Rewards. Starting on July 1, we (1) ______ the way members earn points. Instead of receiving one point per purchase, you will receive one point for every dollar you spend.\n\nPoints can be exchanged for free drinks, snacks, and merchandise. (2) ______. You can check your current balance at any time in the Corbin Coffee app.\n\nPoints you have already earned will remain in your account. (3) ______, they will not expire until the end of next year.\n\nWe hope these changes make the program even more (4) ______ for you.",
+ "qs": [
+  [
+   "(1)",
+   [
+    "will change",
+    "changed",
+    "have changed",
+    "were changing"
+   ],
+   "Starting on July 1, we (1) ______ the way members earn points.",
+   "Starting on July 1（7月1日から）とあり、続く文も you will receive と未来の話をしている。これからの変更なので will change が正解。changed と have changed は過去・【現在完了】、were changing は過去の【進行形】で、まだ始まっていない変更には使えない。",
+   "tense/文脈の時制"
+  ],
+  [
+   "(2)",
+   [
+    "A complete list of rewards is available on our Web site.",
+    "Our newest café opened downtown last week.",
+    "Coffee prices have risen across the industry.",
+    "Please return the survey by the end of the month."
+   ],
+   "Points can be exchanged for free drinks, snacks, and merchandise.",
+   "直前で『ポイントは飲み物・軽食・グッズと交換できる』と特典の話をしている。続きとして『特典の一覧はウェブサイトにある』が自然。新しい店、コーヒーの値上がり、アンケートの話は、ポイントの説明の流れから外れる。",
+   "rd/文挿入"
+  ],
+  [
+   "(3)",
+   [
+    "In addition",
+    "However",
+    "Otherwise",
+    "For instance"
+   ],
+   "Points you have already earned will remain in your account.",
+   "前の文『今あるポイントは残る』に、『さらに来年末まで期限が切れない』と、会員にうれしい情報を付け加えている。追加を表す【接続副詞】 In addition が合う。However は逆の内容、Otherwise は『そうでなければ』、For instance は例を挙げるときに使い、つながりが合わない。",
+   "conj/接続副詞"
+  ],
+  [
+   "(4)",
+   [
+    "rewarding",
+    "reward",
+    "rewarded",
+    "rewardingly"
+   ],
+   "We hope these changes make the program even more (4) ______ for you.",
+   "make + 目的語 + ___ の形で、___ は the program の様子を表す【補語】。補語になれる【形容詞】の rewarding（得るものが多い、やりがいのある）が正解。reward は【名詞】・【動詞】、rewardingly は【副詞】で補語にならない。rewarded は『報われた』で、人について使うので program と合わない。",
+   "pos/形容詞"
+  ]
+ ],
+ "ja": {
+  "text": "宛先：会員の皆様\n差出人：コービン・コーヒー・リワード\n件名：ポイント制度の変更について\n\nコービン・コーヒー・リワードの会員になっていただき、ありがとうございます。7月1日から、会員の皆様のポイントのため方を変更します。1回のお買い物につき1ポイントではなく、お使いになった1ドルごとに1ポイントがたまります。\n\nポイントは無料の飲み物、軽食、グッズと交換できます。特典の一覧はウェブサイトでご覧いただけます。今のポイント残高は、コービン・コーヒーのアプリでいつでも確認できます。\n\nすでにたまっているポイントはそのまま残ります。さらに、そのポイントは来年の末まで期限が切れません。\n\n今回の変更で、この制度が皆様にとってさらにお得なものになれば幸いです。",
+  "qs": [
+   [
+    "(1) に入るもの",
+    "will change（変更する）"
+   ],
+   [
+    "(2) に入る文",
+    "特典の一覧はウェブサイトでご覧いただけます。"
+   ],
+   [
+    "(3) に入るもの",
+    "In addition（さらに）"
+   ],
+   [
+    "(4) に入るもの",
+    "rewarding（得るものが多い）"
+   ]
+  ]
+ }
+},
+{
+ "type": "p6",
+ "genre": "告知",
+ "title": "駐車場の閉鎖",
+ "text": "NOTICE TO ALL TENANTS\n\nThe parking garage beneath Westgate Tower will be closed from Monday, April 7, through Friday, April 11, while the floors are resurfaced. During this period, tenants may park in the public lot on Fulton Street, (1) ______ is a five-minute walk from the building.\n\nTo cover the cost of parking, each tenant will receive a set of daily passes. (2) ______. Simply show a pass to the attendant when you leave the lot.\n\nWe understand that this may be (3) ______. The work is necessary, however, to keep the garage safe for all users. Tenants who normally leave cars in the garage over the weekend must move (4) ______ vehicles by Sunday night, April 6.\n\nThank you for your patience.",
+ "qs": [
+  [
+   "(1)",
+   [
+    "which",
+    "where",
+    "what",
+    "who"
+   ],
+   "tenants may park in the public lot on Fulton Street,",
+   "空所の前の the public lot on Fulton Street（駐車場）が【先行詞】で、後ろの is a five-minute walk には主語がない。主語の働きをする【関係代名詞】で、物に使う which が正解。where は【関係副詞】で、後ろに主語と動詞がそろった文が必要。what は先行詞を含むので名詞の後ろに置けない。who は人に使う。",
+   "rel/関係代名詞の格"
+  ],
+  [
+   "(2)",
+   [
+    "The passes will be delivered to your office by April 3.",
+    "The garage was built more than twenty years ago.",
+    "Fulton Street is known for its many restaurants.",
+    "Tenants must renew their leases every year."
+   ],
+   "each tenant will receive a set of daily passes.",
+   "直前で『駐車券が配られる』、直後で『出るときに係員に駐車券を見せる』と、駐車券の話が続いている。間に入るのは『駐車券は4月3日までに事務所に届く』。駐車場ができた年、通りの飲食店、賃貸契約の更新は流れに合わない。",
+   "rd/文挿入"
+  ],
+  [
+   "(3)",
+   [
+    "inconvenient",
+    "inconvenience",
+    "inconveniently",
+    "inconveniences"
+   ],
+   "We understand that this may be (3) ______.",
+   "may be の後ろで、主語 this（駐車場の閉鎖）の様子を表す【補語】が入る。【形容詞】の inconvenient（不便な）が正解。inconvenience は【名詞】で、使うなら an inconvenience と冠詞が必要。inconveniences は複数形の名詞または【動詞】の【三単現】、inconveniently は【副詞】で、補語にならない。",
+   "pos/形容詞"
+  ],
+  [
+   "(4)",
+   [
+    "their",
+    "them",
+    "they",
+    "theirs"
+   ],
+   "Tenants who normally leave cars in the garage over the weekend must move (4) ______ vehicles by Sunday night, April 6.",
+   "名詞 vehicles の前に置いて『彼らの車』とするには【所有格】の their。them は目的格、they は主格で、名詞の前に置けない。theirs は『彼らのもの』で、後ろに名詞を続けない。",
+   "usage/代名詞"
+  ]
+ ],
+ "ja": {
+  "text": "入居者の皆様へのお知らせ\n\nウェストゲート・タワーの地下駐車場は、床の舗装工事のため、4月7日（月）から4月11日（金）まで閉鎖します。この間、入居者の皆様は、ビルから歩いて5分のフルトン通りの公共駐車場をご利用いただけます。\n\n駐車料金をまかなうため、各入居者に1日用の駐車券をお配りします。駐車券は4月3日までに皆様の事務所にお届けします。駐車場を出るときに、係員に駐車券を見せるだけです。\n\nご不便をおかけするかもしれないことは承知しております。しかし、すべての利用者にとって駐車場を安全に保つため、この工事が必要です。ふだん週末に駐車場に車を置いている入居者の方は、4月6日（日）の夜までに車を移動させてください。\n\nご理解のほど、よろしくお願いいたします。",
+  "qs": [
+   [
+    "(1) に入るもの",
+    "which（そしてそれは）"
+   ],
+   [
+    "(2) に入る文",
+    "駐車券は4月3日までに皆様の事務所にお届けします。"
+   ],
+   [
+    "(3) に入るもの",
+    "inconvenient（不便な）"
+   ],
+   [
+    "(4) に入るもの",
+    "their（彼らの）"
+   ]
+  ]
+ }
+},
+{
+ "type": "p6",
+ "genre": "記事",
+ "title": "図書館の工具貸し出し",
+ "text": "GREENVILLE (March 14) — The Greenville Public Library has begun lending more than just books. Since last month, residents with a library card (1) ______ borrow tools such as drills, ladders, and garden equipment for up to one week.\n\nThe idea came from library employee Ruth Adams, who noticed that many residents were buying expensive tools they used only once or twice. (2) ______. \"People are surprised that a library would offer this,\" Adams said. \"But sharing resources is exactly (3) ______ libraries are for.\"\n\nThe program has been very popular. More than 300 tools have been borrowed so far, and the library plans to add sewing machines and camping gear (4) ______ the summer.",
+ "qs": [
+  [
+   "(1)",
+   [
+    "can",
+    "must",
+    "should have",
+    "had to"
+   ],
+   "residents with a library card (1) ______ borrow tools",
+   "記事の最初で『図書館が本以外も貸し出し始めた』と書いている。図書館カードを持つ住民は工具を『借りることができる』ので can。must（借りなければならない）は意味がおかしい。should have の後ろは【過去分詞】が必要。had to は過去の義務で、今も続いているサービスの説明に合わない。",
+   "usage/動詞の語法"
+  ],
+  [
+   "(2)",
+   [
+    "She suggested that the library collect tools and lend them out for free.",
+    "The library will be closed for repairs next month.",
+    "Most residents prefer to read books online.",
+    "Tool prices have fallen sharply in recent years."
+   ],
+   "who noticed that many residents were buying expensive tools they used only once or twice.",
+   "直前で、アダムズさんが『住民が1〜2回しか使わない高い工具を買っている』と気づいたことが書かれている。続くのは『そこで図書館が工具を集めて無料で貸すことを提案した』。休館、電子書籍、工具の値下がりは、アイデアが生まれた流れに合わない。値下がりなら『高い工具』の話と矛盾する。",
+   "rd/文挿入"
+  ],
+  [
+   "(3)",
+   [
+    "what",
+    "that",
+    "which",
+    "where"
+   ],
+   "But sharing resources is exactly (3) ______ libraries are for.",
+   "is exactly の後ろは【補語】になる【節】で、for の後ろの名詞が欠けている。『図書館があるのは、まさにそのためのもの』という意味で、【先行詞】を含む【関係代名詞】 what が入る。that と which は前に先行詞が必要。where は【関係副詞】で、後ろに欠けたところのない文が続く。",
+   "rel/what"
+  ],
+  [
+   "(4)",
+   [
+    "during",
+    "while",
+    "although",
+    "among"
+   ],
+   "the library plans to add sewing machines and camping gear (4) ______ the summer.",
+   "空所の後ろは the summer という名詞なので【前置詞】が入る。『夏の間に』は during。while と although は【接続詞】で、後ろに主語と動詞が必要。among は『（3つ以上のもの）の中で』で、時には使わない。",
+   "conj/接続詞と前置詞"
+  ]
+ ],
+ "ja": {
+  "text": "グリーンビル（3月14日）：グリーンビル公共図書館が、本以外のものも貸し出し始めた。先月から、図書館カードを持つ住民は、ドリル、はしご、庭仕事の道具などの工具を最長1週間借りることができる。\n\nこのアイデアは、図書館職員のルース・アダムズさんが思いついた。アダムズさんは、多くの住民が1〜2回しか使わない高い工具を買っていることに気づいた。そこで、図書館が工具を集めて無料で貸し出すことを提案した。「図書館がこんなものを貸すのかと、皆さん驚きます」とアダムズさんは話した。「でも、資源を分け合うことこそ、図書館があるための目的なのです」\n\nこの取り組みはとても好評だ。これまでに300点を超える工具が借りられており、図書館は夏の間にミシンやキャンプ用品を加える予定だ。",
+  "qs": [
+   [
+    "(1) に入るもの",
+    "can（〜できる）"
+   ],
+   [
+    "(2) に入る文",
+    "彼女は、図書館が工具を集めて無料で貸し出すことを提案した。"
+   ],
+   [
+    "(3) に入るもの",
+    "what（〜するもの）"
+   ],
+   [
+    "(4) に入るもの",
+    "during（〜の間に）"
+   ]
+  ]
+ }
+},
+{
+ "type": "p6",
+ "genre": "メモ",
+ "title": "来客の受付手順",
+ "text": "To: All Employees\nFrom: Kevin Brandt, Security Manager\nDate: September 2\nRe: New visitor procedures\n\nBeginning next Monday, all visitors to our offices will be required to wear a badge. Visitors should check in at the front desk, (1) ______ they will receive a badge and sign the visitor log.\n\nIf you are expecting a visitor, please notify the front desk at least one day in advance. (2) ______ will help the reception staff prepare badges ahead of time and reduce waiting.\n\nVisitors must return their badges when they (3) ______ the building. (4) ______. Thank you for helping us keep our workplace secure.",
+ "qs": [
+  [
+   "(1)",
+   [
+    "where",
+    "which",
+    "when",
+    "what"
+   ],
+   "Visitors should check in at the front desk,",
+   "【先行詞】は the front desk（受付という場所）。後ろの they will receive a badge は主語・動詞・目的語がそろった完全な文なので、場所を表す【関係副詞】 where が入る。which は後ろに欠けた部分が必要。when は時を表す先行詞に使う。what は先行詞を含むので名詞の後ろに置けない。",
+   "rel/関係副詞"
+  ],
+  [
+   "(2)",
+   [
+    "This",
+    "These",
+    "Those",
+    "They"
+   ],
+   "please notify the front desk at least one day in advance.",
+   "空所は will help の主語で、前の文の『前日までに受付に知らせること』という1つの行動を指す。単数のまとまりを指す This が正解。These と Those は複数のものを指し、They も複数で、1つの行動を受けるのに合わない。",
+   "usage/代名詞"
+  ],
+  [
+   "(3)",
+   [
+    "leave",
+    "left",
+    "will leave",
+    "leaving"
+   ],
+   "Visitors must return their badges when they (3) ______ the building.",
+   "when で始まる【時・条件の副詞節】の中は、未来のことでも現在形を使う。主語 they に合わせて leave。will leave は副詞節の中では使わない。left は過去形、leaving は【現在分詞】で、節の動詞として使えない。",
+   "tense/時・条件の副詞節"
+  ],
+  [
+   "(4)",
+   [
+    "Lost badges should be reported to security immediately.",
+    "Our cafeteria will offer new menu items next week.",
+    "The front desk was renovated last year.",
+    "Employees may bring family members to the holiday party."
+   ],
+   "Visitors must return their badges when they",
+   "直前で『帰るときはバッジを返す』と、バッジの扱いを説明している。続くのは『なくしたバッジはすぐ警備に報告する』。食堂の新メニュー、受付の改装、パーティーの話は、来客の手順の流れから外れる。",
+   "rd/文挿入"
+  ]
+ ],
+ "ja": {
+  "text": "宛先：全社員\n差出人：ケビン・ブラント（警備部長）\n日付：9月2日\n件名：来客の新しい手順\n\n来週の月曜日から、社内に来るお客様は全員、バッジを着けることが必要になります。お客様は受付で手続きをしてください。そこでバッジを受け取り、来客記録に署名します。\n\nお客様が来る予定がある場合は、少なくとも前日までに受付に知らせてください。そうすれば、受付の担当者が前もってバッジを用意でき、待ち時間が減ります。\n\nお客様は、建物を出るときにバッジを返さなければなりません。なくしたバッジは、すぐに警備部に報告してください。職場の安全を守るためのご協力に感謝します。",
+  "qs": [
+   [
+    "(1) に入るもの",
+    "where（そこで）"
+   ],
+   [
+    "(2) に入るもの",
+    "This（このこと）"
+   ],
+   [
+    "(3) に入るもの",
+    "leave（出る）"
+   ],
+   [
+    "(4) に入る文",
+    "なくしたバッジは、すぐに警備部に報告してください。"
    ]
   ]
  }

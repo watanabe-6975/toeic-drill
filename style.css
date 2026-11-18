@@ -111,6 +111,7 @@ h2 { font-size: 16px; margin: 20px 0 8px; color: var(--muted); font-weight: 600;
 .passage { white-space: pre-wrap; font-size: 15px; line-height: 1.7; max-height: 45vh; overflow-y: auto; }
 .passage .gap { font-weight: 700; color: var(--accent); }
 .passage .doc-h { font-weight: 700; }
+.passage .doc-sep { display: block; margin: 4px 0 -12px; padding: 4px 10px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 700; }
 mark { background: var(--mark); color: inherit; padding: 0 1px; }
 .qhead { font-weight: 600; margin: 0 0 4px; }
 .script { font-size: 14px; white-space: pre-wrap; }
@@ -176,3 +177,21 @@ details.rv .mk.ng { color: var(--ng); }
 .ja { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--bg); font-size: 14px; }
 .ja p { margin: 2px 0; }
 details.rv .rv-q { flex: 1; min-width: 0; }
+/* 本番形式（リーディング通し） */
+.mockbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+.mtime { font-size: 18px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.opt.sel { background: var(--accent-soft); border-color: var(--accent); }
+.opt.sel b { color: var(--accent); }
+.qtab.done { color: var(--accent); }
+.mnav { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 4px; }
+.sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
+.cell {
+  position: relative; min-height: 40px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 14px;
+}
+.cell.done, .legend.done { background: var(--accent-soft); border-color: var(--accent); }
+.cell.flag::after { content: "★"; position: absolute; top: 0; right: 3px; font-size: 11px; color: #c58a00; }
+.cell.cur { outline: 2px solid var(--accent); outline-offset: 1px; }
+.legend { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line); background: var(--card); vertical-align: -1px; margin-right: 4px; }
+.mock-row { padding: 6px 0; border-top: 1px solid var(--line); }
+.mock-row:first-child { border-top: 0; }

@@ -1,8 +1,8 @@
 'use strict';
-/* TOEIC Drill — 文法・読解・リスニングの「解く練習」アプリ（ビルド不要の静的アプリ） */
+/* TOEIC Drill — 文法・読解・リスニングの「解く練習」アプリ（ビルド不要の静的アプリ）。リーディングは本番形式の通し（75分）も解ける */
 
-const APP_VERSION = 3; // sw.js の VERSION（toeic-drill-v3）と同じ数字にする。tools/check.py で点検
-const EXAM_DATE = '2026-11-15';
+const APP_VERSION = 4; // sw.js の VERSION（toeic-drill-v4）と同じ数字にする。tools/check.py で点検
+const EXAM_DATE = '2026-12-19';
 const STORE_KEY = 'toeicDrill.v1';
 const CAT = { pos: '品詞', tense: '時制・態', prep: '前置詞', conj: '接続詞', rel: '関係詞', usage: '語法' };
 const PART_NAME = { p5: 'Part 5', rd: '長文', p2: 'Part 2', p3: 'Part 3' };
@@ -36,11 +36,15 @@ const DB = { p5: [], sets: [], p2: [], p3: [], byId: {} };
   const q = { id: 'p5' + hash(s), kind: 'p5', tag, cat: tag.split('/')[0], s, o, ans: o[0], ex, ja: ja || '' };
   DB.p5.push(q); DB.byId[q.id] = q;
 });
+/* 複数の文書のセット（Part 7 後半）は docs: [[種類, 本文], …]。表示用に「〔文書1／3〕種類」の見出しを付けて1つの本文にまとめる */
+const joinDocs = (docs, texts) => docs.map((d, i) => '〔文書' + (i + 1) + '／' + docs.length + '〕' + d[0] + '\n' + texts[i]).join('\n\n');
 (window.READING || []).forEach((r) => {
-  const id = 'rd' + hash(r.title + r.text.slice(0, 80));
+  const text = r.docs ? joinDocs(r.docs, r.docs.map((d) => d[1])) : r.text;
+  const id = 'rd' + hash(r.title + text.slice(0, 80));
   const ja = r.ja || { text: '', qs: [] };
-  const set = { id, kind: 'rd', type: r.type, genre: r.genre, title: r.title, text: r.text, ja: ja.text, qs: [] };
-  r.qs.forEach(([q, o, ev, ex, tag], i) => { const x = { id: id + '-' + i, kind: 'rd', set: id, q, o, ans: o[0], ev, ex, tag: tag || null, ja: ja.qs[i] || ['', ''] }; set.qs.push(x); DB.byId[x.id] = x; });
+  const jaText = r.docs ? joinDocs(r.docs, ja.docs || []) : ja.text;
+  const set = { id, kind: 'rd', type: r.type, genre: r.genre, title: r.title, text, ja: jaText, ndocs: r.docs ? r.docs.length : 1, qs: [] };
+  r.qs.forEach(([q, o, ev, ex, tag], i) => { const evs = [].concat(ev); const x = { id: id + '-' + i, kind: 'rd', set: id, q, o, ans: o[0], ev: evs[0], evs, ex, tag: tag || null, ja: ja.qs[i] || ['', ''] }; set.qs.push(x); DB.byId[x.id] = x; });
   DB.sets.push(set); DB.byId[id] = set;
 });
 const LIS = window.LISTENING || { p2: [], p3: [] };
@@ -49,13 +53,13 @@ LIS.p3.forEach((c) => {
   const id = 'p3' + hash(c.lines.map((l) => l[1]).join(' '));
   const ja = c.ja || { lines: [], qs: [] };
   const set = { id, kind: 'p3', title: c.title, lines: c.lines, jaLines: ja.lines, qs: [] };
-  c.qs.forEach(([q, o, ev, ex], i) => { const x = { id: id + '-' + i, kind: 'p3', set: id, q, o, ans: o[0], ev, ex, ja: ja.qs[i] || ['', ''] }; set.qs.push(x); DB.byId[x.id] = x; });
+  c.qs.forEach(([q, o, ev, ex], i) => { const x = { id: id + '-' + i, kind: 'p3', set: id, q, o, ans: o[0], ev, evs: [ev], ex, ja: ja.qs[i] || ['', ''] }; set.qs.push(x); DB.byId[x.id] = x; });
   DB.p3.push(set); DB.byId[id] = set;
 });
 const GLOSS = window.GLOSSARY || {};
 
 /* ---------- 記録（localStorage。失敗しても動く） ---------- */
-function blankState() { return { v: 1, items: {}, log: {}, tags: {}, seen: {}, menu: null, timed: [], settings: { rate: 0.95, showText: false } }; }
+function blankState() { return { v: 1, items: {}, log: {}, tags: {}, seen: {}, menu: null, timed: [], mock: null, mocks: [], mockLog: null, settings: { rate: 0.95, showText: false } }; }
 let S = blankState();
 let storageOK = true;
 function loadState() {
@@ -134,14 +138,13 @@ function pickP2(n) {
 const unitOf = (id) => { const x = DB.byId[id]; return { type: x.kind === 'p5' ? 'p5' : x.kind === 'p2' ? 'p2' : 'set', id }; };
 const unitMinutes = (id) => { const x = DB.byId[id]; return x.kind === 'p5' ? 0.5 : x.kind === 'p2' ? 0.6 : x.kind === 'p3' ? 3 : 1.5 + x.qs.length * 1.2; };
 
-/* 今日のメニュー：アプリに使う 30〜40 分ぶん。復習を先に入れ、新しい Part 5 は苦手な項目を多めに */
+/* 今日のメニュー：アプリに使う 30 分ほど（Part 5 と長文。リスニングは別のアプリで練習するので入れない）。復習を先に入れ、新しい Part 5 は苦手な項目を多めに */
 function buildMenu() {
   const dueP5 = DB.p5.filter((q) => isDue(q.id)).length;
   const p5n = Math.min(30, Math.max(20, dueP5));
   const blocks = [
     { k: 'p5', title: 'Part 5 短文穴埋め', ids: pickP5(p5n) },
     { k: 'rd', title: 'Part 6・7 長文', ids: pickSets(DB.sets, 1, (s) => s.type === 'p6').concat(pickSets(DB.sets, 2, (s) => s.type === 'p7')) },
-    { k: 'ls', title: 'Part 2・3 リスニング', ids: pickP2(8).concat(pickSets(DB.p3, 1)) },
   ];
   blocks.forEach((b) => { b.done = 0; });
   S.menu = { date: today(), blocks };
@@ -207,7 +210,7 @@ function view(html) { $('#view').innerHTML = (DEMO ? '<div class="demo">デモ�
 function updateCountdown() {
   const d = daysBetween(today(), EXAM_DATE);
   $('#ver').textContent = 'v' + APP_VERSION;
-  $('#countdown').textContent = d > 0 ? '本番 11/15 まであと ' + d + ' 日' : d === 0 ? '本番当日！' : '本番おつかれさま';
+  $('#countdown').textContent = d > 0 ? '本番 ' + (+EXAM_DATE.slice(5, 7)) + '/' + (+EXAM_DATE.slice(8)) + ' まであと ' + d + ' 日' : d === 0 ? '本番当日！' : '本番おつかれさま';
 }
 
 function route() {
@@ -215,6 +218,8 @@ function route() {
   const h = (location.hash || '#menu').slice(1);
   if (h === 'run' && SES) { setTab(SES.tab); return renderUnit(); }
   SES = null;
+  if (h === 'mock') { setTab('reading'); return S.mock ? (mockSheet ? renderMockSheet() : renderMock()) : renderReadingHome(); }
+  if (h === 'mockresult') { setTab('reading'); return renderMockResult(); }
   const [page, sub] = h.split('/');
   const pages = { menu: renderMenu, p5: renderP5Home, reading: renderReadingHome, listening: renderListeningHome, stats: renderStats, glossary: renderGlossary };
   setTab(page in pages && page !== 'glossary' ? page : page === 'glossary' ? 'stats' : 'menu');
@@ -229,6 +234,7 @@ function route() {
 /* ---------- 今日のメニュー ---------- */
 function renderMenu() {
   if (!S.menu || S.menu.date !== today()) buildMenu();
+  if (S.menu.blocks.some((b) => b.k === 'ls')) { S.menu.blocks = S.menu.blocks.filter((b) => b.k !== 'ls'); saveState(); } // v3 までに作ったメニューからリスニングを外す
   const m = S.menu;
   const dueTotal = Object.keys(S.items).filter(isDue).length;
   let totalMin = 0, doneMin = 0;
@@ -248,7 +254,9 @@ function renderMenu() {
     blocks +
     '<div class="card"><div class="spread"><span>今日解いた問題</span><b>' + (t ? t.n + '問・正答率 ' + pct(t.c, t.n) : '0問') + '</b></div>' +
     '<div class="bar" style="margin-top:8px"><i style="width:' + Math.min(100, Math.round((doneMin / Math.max(1, totalMin)) * 100)) + '%"></i></div></div>' +
-    '<button class="btn sub wide" id="remake">メニューを作り直す</button>');
+    '<button class="btn sub wide" id="remake">メニューを作り直す</button>' +
+    '<h2>まとめて解く</h2>' + mockCardHtml());
+  bindMockCard();
   document.querySelectorAll('[data-block]').forEach((btn) => btn.onclick = () => {
     const i = +btn.dataset.block; const b = S.menu.blocks[i];
     if (b.done >= b.ids.length) b.done = 0;
@@ -281,17 +289,19 @@ function renderP5Home() {
 /* ---------- 長文 ---------- */
 let rdFilter = 'all';
 function renderReadingHome() {
-  const list = DB.sets.filter((s) => rdFilter === 'all' || s.type === rdFilter);
-  const chips = [['all', 'すべて'], ['p6', 'Part 6'], ['p7', 'Part 7']].map(([k, l]) => '<button class="chip' + (rdFilter === k ? ' on' : '') + '" data-f="' + k + '">' + l + '</button>').join('');
+  const rdOk = (s) => rdFilter === 'all' || (rdFilter === 'multi' ? s.ndocs > 1 : s.type === rdFilter);
+  const list = DB.sets.filter(rdOk);
+  const chips = [['all', 'すべて'], ['p6', 'Part 6'], ['p7', 'Part 7'], ['multi', '複数の文書']].map(([k, l]) => '<button class="chip' + (rdFilter === k ? ' on' : '') + '" data-f="' + k + '">' + l + '</button>').join('');
   const rows = list.map((s) => {
     const st = setDue(s) ? '<span class="tag due">復習</span>' : setSeen(s) ? '<span class="tag ok">済</span>' : '';
-    return '<a href="javascript:void 0" data-set="' + s.id + '"><span class="tag">' + (s.type === 'p6' ? 'P6' : 'P7') + '</span><span class="tag">' + esc(s.genre) + '</span>' + st + '<br>' + esc(s.title) + ' <span class="muted">（' + s.qs.length + '問）</span></a>';
+    return '<a href="javascript:void 0" data-set="' + s.id + '"><span class="tag">' + (s.type === 'p6' ? 'P6' : 'P7') + '</span>' + (s.ndocs > 1 ? '<span class="tag">文書' + s.ndocs + 'つ</span>' : '') + '<span class="tag">' + esc(s.genre) + '</span>' + st + '<br>' + esc(s.title) + ' <span class="muted">（' + s.qs.length + '問）</span></a>';
   }).join('');
-  view('<h1>Part 6・7 長文</h1><div class="chips">' + chips + '</div>' +
+  view('<h1>Part 6・7 長文</h1>' + mockCardHtml() + '<div class="chips">' + chips + '</div>' +
     '<div class="row" style="margin-bottom:12px"><button class="btn" id="rd1">おまかせ1セット</button><button class="btn sub" id="rd3">おまかせ3セット</button></div>' +
     '<div class="card list">' + rows + '</div>');
+  bindMockCard();
   document.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { rdFilter = b.dataset.f; renderReadingHome(); });
-  const f = (s) => rdFilter === 'all' || s.type === rdFilter;
+  const f = rdOk;
   $('#rd1').onclick = () => startSession('長文', pickSets(DB.sets, 1, f).map(unitOf), { tab: 'reading' });
   $('#rd3').onclick = () => startSession('長文', pickSets(DB.sets, 3, f).map(unitOf), { tab: 'reading' });
   document.querySelectorAll('[data-set]').forEach((a) => a.onclick = () => startSession('長文', [unitOf(a.dataset.set)], { tab: 'reading' }));
@@ -356,7 +366,7 @@ function renderSummary() {
 
 /* リザルト画面：解いた問題の一覧。タップで答え・解説・日本語訳を開く（長文・会話は本文ごとにまとめる） */
 function answerLines(q, e) {
-  const yours = e.timeout ? '時間切れ' : e.chosen;
+  const yours = e.timeout ? '時間切れ' : e.chosen || '未回答';
   return '<p class="rv-a"><span class="tag ok">正解</span> ' + esc(q.ans) + '</p>' +
     (e.ok ? '' : '<p class="rv-a"><span class="tag due">あなた</span> ' + esc(yours) + '</p>');
 }
@@ -391,7 +401,7 @@ function reviewListHtml(log) {
   return merged.map((x) => {
     if (Array.isArray(x)) return '<div class="card rv-card">' + x.join('') + '</div>';
     const s = x.set;
-    const en = s.kind === 'rd' ? passageHtml(s, s.qs.map((q) => q.ev)) : esc(s.lines.map((l) => l[0] + ': ' + l[1]).join('\n'));
+    const en = s.kind === 'rd' ? passageHtml(s, s.qs.flatMap((q) => q.evs)) : esc(s.lines.map((l) => l[0] + ': ' + l[1]).join('\n'));
     const ja = s.kind === 'rd' ? esc(s.ja) : esc(s.lines.map((l, i) => l[0] + '：' + (s.jaLines[i] || '')).join('\n'));
     return '<div class="card rv-card"><p class="qhead">' + esc(s.kind === 'rd' ? (s.type === 'p6' ? 'Part 6' : 'Part 7') + '・' + s.title : 'Part 3・' + s.title) + '</p>' +
       '<details class="rv"><summary>' + (s.kind === 'rd' ? '本文' : '会話') + 'と日本語訳を見る</summary><div class="rv-body"><div class="passage">' + en + '</div><div class="ja passage">' + ja + '</div></div></details>' +
@@ -444,11 +454,14 @@ function renderP5(q) {
   }
 }
 
+/* 根拠の文に印を付ける順番：同じ文は1回だけ、長い文から（短い根拠が長い根拠の一部のとき、先に短い方に印を付けると長い方が見つからなくなるため） */
+const byLength = (marks) => [...new Set(marks)].sort((a, b) => b.length - a.length);
 function passageHtml(set, marks) {
   let h = esc(set.text);
-  marks.forEach((ev) => { const e = esc(ev); h = h.replace(e, '<mark>' + e + '</mark>'); });
+  byLength(marks).forEach((ev) => { const e = esc(ev); h = h.replace(e, '<mark>' + e + '</mark>'); });
   h = h.replace(/\((\d)\) ?_{3,}/g, '<span class="gap">($1) ______</span>');
   h = h.replace(/^(■.*)$/gm, '<span class="doc-h">$1</span>');
+  h = h.replace(/^〔(文書\d／\d)〕(.*)$/gm, '<span class="doc-sep">$1　$2</span>');
   return h;
 }
 function renderSet(set) {
@@ -460,7 +473,7 @@ function renderP3(set) {
   const showText = !hasVoice() || S.settings.showText;
   const playParts = () => { const spk = {}; let k = 0; return set.lines.map((l) => { if (!(l[0] in spk)) spk[l[0]] = k++; return { text: l[1], v: spk[l[0]], pause: 350 }; }); };
   renderQuestionSet(set, (marks, done) => {
-    let s = esc(script()); marks.forEach((ev) => { const e = esc(ev); s = s.replace(e, '<mark>' + e + '</mark>'); });
+    let s = esc(script()); byLength(marks).forEach((ev) => { const e = esc(ev); s = s.replace(e, '<mark>' + e + '</mark>'); });
     return '<div class="card">' + (hasVoice() ? '<button class="btn play" id="play">▶ 会話を再生</button> ' : '<p class="muted">英語の声が無いため、会話を文字で表示しています。</p>') +
       (showText || done ? '<div class="script" style="margin-top:8px">' + s + '</div>' : '<p class="muted small">問題文を先に読んでから再生しましょう（本番と同じ）。スクリプトは全問に答えると表示されます。</p>') + '</div>';
   }, 'Part 3・会話', 'p3', false, () => { const p = $('#play'); if (p) p.onclick = () => speakSeq(playParts()); });
@@ -469,7 +482,7 @@ function renderP3(set) {
    答えると根拠の文に色が付く。本文は描き直してもスクロール位置を保つ */
 function renderQuestionSet(set, bodyFn, label, part, hl, afterRender) {
   const st = { cur: 0, answers: set.qs.map(() => null), opts: set.qs.map((q) => shuffle(q.o)) };
-  const marks = () => set.qs.filter((q, i) => st.answers[i] && q.ev).map((q) => q.ev);
+  const marks = () => set.qs.filter((q, i) => st.answers[i] && q.ev).flatMap((q) => q.evs);
   const allDone = () => st.answers.every(Boolean);
   view(progHtml(label) + '<div id="qbody"></div><div class="qtabs" id="qtabs" role="tablist"></div><div id="qarea"></div>');
   const drawBody = () => {
@@ -535,6 +548,193 @@ function renderP2(q) {
   });
 }
 
+/* ---------- 本番形式（リーディング通し）：Part 5 30問 → Part 6 4セット16問 → Part 7 54問、75分 ----------
+   途中では正誤を出さず、最後にまとめて採点する。前後の問題に自由に戻れ、見直しの印を付けられる。
+   時間はこの画面を開いている間だけ進む（アプリを閉じる・ほかの画面に行くと止まり、続きから再開できる） */
+const MOCK_SEC = 75 * 60;
+const MOCK_PART = { p5: 'Part 5', p6: 'Part 6', p7: 'Part 7' };
+const MOCK_PACE = { p5: 10, p6: 10, p7: 55 }; // 時間配分の目安（分）
+let mockSheet = false; let mockLast = 0; let mockTicks = 0;
+const mockPart = (q) => (q.kind === 'p5' ? 'p5' : DB.byId[q.set].type);
+const mockNo = (i) => 101 + i;
+const mockRemain = () => Math.max(0, MOCK_SEC - S.mock.sec);
+function fmtTime(sec) { sec = Math.max(0, Math.ceil(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+function lastSeen(ids) { return ids.reduce((m, id) => { const r = S.items[id]; return r && r.last > m ? r.last : m; }, ''); }
+/* まだ解いていないものを先に（順番はランダム）、そのあとは前に解いた日が古い順 */
+function freshFirst(pool, idsOf) {
+  return shuffle(pool).map((x) => ({ x, k: lastSeen(idsOf(x)) })).sort((a, b) => (a.k < b.k ? -1 : a.k > b.k ? 1 : 0)).map((e) => e.x);
+}
+function buildMock() {
+  const qids = (set) => set.qs.map((q) => q.id);
+  const p5 = freshFirst(DB.p5, (q) => [q.id]).slice(0, 30).map((q) => q.id);
+  const p6 = freshFirst(DB.sets.filter((x) => x.type === 'p6'), qids).slice(0, 4);
+  // Part 7：本番と同じく、2つの文書を2セット・3つの文書を3セット（計25問）。足りない分と残りは1つの文書のセットで54問にする
+  const multi = freshFirst(DB.sets.filter((x) => x.ndocs === 2), qids).slice(0, 2).concat(freshFirst(DB.sets.filter((x) => x.ndocs === 3), qids).slice(0, 3));
+  const pool7 = freshFirst(DB.sets.filter((x) => x.type === 'p7' && x.ndocs === 1), qids);
+  const p7 = []; let n7 = multi.reduce((n, x) => n + x.qs.length, 0);
+  pool7.forEach((x) => { if (n7 + x.qs.length <= 54) { p7.push(x); n7 += x.qs.length; } });
+  if (n7 === 53) { // 2問のセットを3問のセットに入れ替えて54問にそろえる
+    const out = p7.findIndex((x) => x.qs.length === 2); const inn = pool7.find((x) => x.qs.length === 3 && !p7.includes(x));
+    if (out >= 0 && inn) p7.splice(out, 1, inn);
+  }
+  p7.sort((a, b) => a.qs.length - b.qs.length); // 設問の少ないセットから
+  p7.push(...multi.sort((a, b) => a.ndocs - b.ndocs)); // 最後に2つの文書、3つの文書の順
+  const ids = p5.concat(...p6.map(qids), ...p7.map(qids));
+  const opts = {}; ids.forEach((id) => { opts[id] = shuffle(DB.byId[id].o); });
+  S.mock = { date: today(), ids, opts, ans: {}, flag: {}, cur: 0, sec: 0, partSec: { p5: 0, p6: 0, p7: 0 } };
+  mockSheet = false;
+  saveState();
+}
+function mockCardHtml() {
+  const M = S.mock;
+  if (M) {
+    return '<div class="card"><div class="title"><b>本番形式（リーディング通し）</b></div>' +
+      '<p class="muted">途中です：No.' + mockNo(M.cur) + '・' + Object.keys(M.ans).length + ' / ' + M.ids.length + '問 解答・残り ' + fmtTime(MOCK_SEC - M.sec) + '</p>' +
+      '<div class="row"><a class="btn" href="#mock">続きから</a><button class="btn sub" id="mockQuit">やめる</button></div></div>';
+  }
+  const last = (S.mocks || [])[S.mocks.length - 1];
+  return '<div class="card"><div class="title"><b>本番形式（リーディング通し・75分）</b></div>' +
+    '<p class="muted">Part 5 30問 → Part 6 16問 → Part 7 54問 の100問を、本番と同じ順番と制限時間で解きます。答え合わせは最後にまとめて。まだ解いていない問題から選びます。</p>' +
+    '<div class="row"><button class="btn" id="mockStart">始める</button>' + (last && S.mockLog ? '<a class="btn sub" href="#mockresult">前回の結果</a>' : '') + '</div>' +
+    (last ? '<p class="small muted">前回（' + last.date.slice(5).replace('-', '/') + '）：' + last.c + ' / ' + last.n + '問（' + pct(last.c, last.n) + '）・' + fmtTime(last.sec) + '</p>' : '') +
+    '</div>';
+}
+function bindMockCard() {
+  const s = $('#mockStart');
+  if (s) s.onclick = () => {
+    if (!confirm('75分の本番形式を始めますか？\n途中でやめても続きから再開できます。アプリを閉じている間やほかの画面にいる間は、時間が止まります。')) return;
+    buildMock(); location.hash = '#mock';
+  };
+  const q = $('#mockQuit');
+  if (q) q.onclick = () => { if (confirm('途中の本番形式を消しますか？（答えた分も記録されません）')) { S.mock = null; saveState(); route(); } };
+}
+function mockBarHtml(label) {
+  const M = S.mock; const answered = M.ids.filter((id) => M.ans[id] != null).length;
+  return '<div class="mockbar"><span class="mtime" id="mtime">残り ' + fmtTime(mockRemain()) + '</span><span>' + esc(label) + '・<span id="mcount">' + answered + '</span> / ' + M.ids.length + '問</span></div>' +
+    '<div class="timer' + (mockRemain() < 300 ? ' low' : '') + '" id="mtimer"><i style="width:' + (mockRemain() / MOCK_SEC) * 100 + '%"></i></div>';
+}
+function startMockTimer() {
+  if (timerId) return;
+  mockLast = Date.now();
+  timerId = setInterval(mockTick, 1000);
+}
+function mockTick() {
+  const M = S.mock; if (!M) return clearTimer();
+  const now = Date.now(); let d = (now - mockLast) / 1000; mockLast = now;
+  if (document.hidden) d = 0;
+  d = Math.min(d, 2); // 端末が眠っていた時間は数えない
+  M.sec += d;
+  const part = mockPart(DB.byId[M.ids[M.cur]]); M.partSec[part] = (M.partSec[part] || 0) + d;
+  const t = $('#mtime'); if (t) t.textContent = '残り ' + fmtTime(mockRemain());
+  const bar = $('#mtimer'); if (bar) { bar.firstChild.style.width = (mockRemain() / MOCK_SEC) * 100 + '%'; bar.classList.toggle('low', mockRemain() < 300); }
+  if (++mockTicks % 5 === 0) saveState();
+  if (mockRemain() <= 0) finishMock(true);
+}
+function renderMock() {
+  const M = S.mock;
+  M.ids = M.ids.filter((id) => DB.byId[id]); // 問題データが変わって消えた問題は除く
+  if (!M.ids.length) { S.mock = null; saveState(); return renderReadingHome(); }
+  M.cur = Math.min(Math.max(0, M.cur), M.ids.length - 1);
+  const id = M.ids[M.cur]; const q = DB.byId[id]; const part = mockPart(q);
+  const opts = M.opts[id] || (M.opts[id] = shuffle(q.o));
+  const optHtml = '<div class="opts">' + opts.map((o, k) => '<button class="opt' + (o === M.ans[id] ? ' sel' : '') + '" data-i="' + k + '"><b>(' + LETTERS[k] + ')</b>' + esc(o) + '</button>').join('') + '</div>';
+  const old = $('#passage'); const oldSet = old && old.dataset.set; const top = old ? old.scrollTop : 0;
+  let body;
+  if (q.kind === 'p5') {
+    body = '<div class="card"><p class="qhead">No.' + mockNo(M.cur) + '</p><p class="stem">' + esc(q.s).replace('___', '<span class="blank">&nbsp;</span>') + '</p></div>' + optHtml;
+  } else {
+    const set = DB.byId[q.set];
+    const tabs = set.qs.map((x) => {
+      const k = M.ids.indexOf(x.id); if (k < 0) return '';
+      return '<button class="qtab' + (k === M.cur ? ' on' : '') + (M.ans[x.id] != null ? ' done' : '') + '" data-go="' + k + '">' + mockNo(k) + (M.flag[x.id] ? ' ★' : '') + '</button>';
+    }).join('');
+    body = '<div class="card passage" id="passage" data-set="' + set.id + '">' + passageHtml(set, []) + '</div><div class="qtabs">' + tabs + '</div>' +
+      '<div class="card"><p class="qhead">No.' + mockNo(M.cur) + '. ' + esc(q.q) + '</p>' + optHtml + '</div>';
+  }
+  const last = M.cur === M.ids.length - 1;
+  view(mockBarHtml(MOCK_PART[part]) + body +
+    '<div class="mnav"><button class="btn sub" id="mprev"' + (M.cur === 0 ? ' disabled' : '') + '>← 前</button>' +
+    '<button class="btn sub" id="mflag">' + (M.flag[id] ? '★ 見直し' : '☆ 見直し') + '</button>' +
+    '<button class="btn" id="mnext">' + (last ? '一覧へ' : '次 →') + '</button></div>' +
+    '<button class="btn sub wide" id="msheet" style="margin-top:8px">解答の一覧・採点</button>');
+  const p = $('#passage'); if (p && p.dataset.set === oldSet) p.scrollTop = top;
+  $('#view').querySelectorAll('.opt').forEach((b) => b.onclick = () => {
+    M.ans[id] = opts[+b.dataset.i];
+    $('#view').querySelectorAll('.opt').forEach((x) => x.classList.toggle('sel', x === b));
+    const tab = $('#view').querySelector('.qtab.on'); if (tab) tab.classList.add('done');
+    $('#mcount').textContent = M.ids.filter((x) => M.ans[x] != null).length;
+    saveState();
+  });
+  const go = (k) => { M.cur = k; saveState(); renderMock(); };
+  document.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => go(+b.dataset.go));
+  $('#mprev').onclick = () => go(M.cur - 1);
+  $('#mnext').onclick = () => { if (last) { mockSheet = true; renderMockSheet(); } else go(M.cur + 1); };
+  $('#mflag').onclick = () => { if (M.flag[id]) delete M.flag[id]; else M.flag[id] = 1; saveState(); renderMock(); };
+  $('#msheet').onclick = () => { mockSheet = true; renderMockSheet(); };
+  startMockTimer();
+}
+function renderMockSheet() {
+  const M = S.mock;
+  const groups = {};
+  M.ids.forEach((id, i) => {
+    const part = mockPart(DB.byId[id]);
+    (groups[part] || (groups[part] = [])).push('<button class="cell' + (M.ans[id] != null ? ' done' : '') + (M.flag[id] ? ' flag' : '') + (i === M.cur ? ' cur' : '') + '" data-go="' + i + '">' + mockNo(i) + '</button>');
+  });
+  const blank = M.ids.filter((id) => M.ans[id] == null).length; const flags = Object.keys(M.flag).length;
+  view(mockBarHtml('一覧') + '<h1>解答の一覧</h1>' +
+    '<p class="muted small"><span class="legend done"></span>答えた問題　<span class="legend"></span>まだ　★ 見直しの印。番号をタップするとその問題へ。</p>' +
+    Object.keys(MOCK_PART).filter((k) => groups[k]).map((k) => '<h2>' + MOCK_PART[k] + '</h2><div class="sheet">' + groups[k].join('') + '</div>').join('') +
+    '<p class="muted" style="margin-top:16px">未回答 ' + blank + '問・見直しの印 ' + flags + '問</p>' +
+    '<div class="row"><button class="btn sub" id="mback">問題にもどる</button><button class="btn" id="mfinish">採点する</button></div>');
+  document.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => { M.cur = +b.dataset.go; mockSheet = false; saveState(); renderMock(); });
+  $('#mback').onclick = () => { mockSheet = false; renderMock(); };
+  $('#mfinish').onclick = () => { if (confirm(blank ? '未回答が ' + blank + '問あります。採点して終わりにしますか？' : '採点して終わりにしますか？')) finishMock(false); };
+  startMockTimer();
+}
+function finishMock(timeUp) {
+  clearTimer();
+  const M = S.mock; if (!M) return;
+  const parts = { p5: [0, 0], p6: [0, 0], p7: [0, 0] }; const log = []; let c = 0, blank = 0;
+  M.ids.forEach((id) => {
+    const q = DB.byId[id]; const part = mockPart(q); const chosen = M.ans[id]; const ok = chosen === q.ans;
+    parts[part][0]++; if (ok) { parts[part][1]++; c++; }
+    if (chosen == null) blank++; // 未回答は記録しない（まだ解いていない問題として、次の本番形式でまた出る）
+    else record(id, ok, q.kind === 'p5' ? 'p5' : 'rd', q.tag);
+    log.push({ id, ok, chosen: chosen == null ? '' : chosen });
+  });
+  const partSec = {}; Object.keys(parts).forEach((k) => { partSec[k] = Math.round(M.partSec[k] || 0); });
+  S.mocks = (S.mocks || []).concat([{ date: today(), n: M.ids.length, c, parts, sec: Math.round(M.sec), partSec, blank, timeUp: !!timeUp }]).slice(-30);
+  S.mockLog = log; S.mock = null; mockSheet = false;
+  saveState();
+  if (timeUp) alert('時間です。ここまでの答えで採点します。');
+  history.replaceState(null, '', '#mockresult');
+  route();
+}
+function renderMockResult() {
+  const r = (S.mocks || [])[S.mocks.length - 1];
+  if (!r) return renderReadingHome();
+  const rows = Object.keys(MOCK_PART).map((k) => {
+    const [n, c] = r.parts[k]; const m = Math.round((r.partSec[k] || 0) / 60);
+    return '<tr><td>' + MOCK_PART[k] + '</td><td class="r">' + c + ' / ' + n + '（' + pct(c, n) + '）</td><td class="r">' + m + '分 <span class="muted small">目安 ' + MOCK_PACE[k] + '分</span></td></tr>';
+  }).join('');
+  const p5avg = r.parts.p5[0] ? Math.round(r.partSec.p5 / r.parts.p5[0]) : 0;
+  view('<h1>本番形式の結果</h1><div class="card"><p><b>' + r.n + '問中 ' + r.c + '問正解（' + pct(r.c, r.n) + '）</b></p>' +
+    '<p class="muted">かかった時間 ' + fmtTime(r.sec) + ' / 75:00' + (r.timeUp ? '（時間切れ）' : '') + (r.blank ? '・未回答 ' + r.blank + '問' : '') + '</p>' +
+    '<table class="weak">' + rows + '</table>' +
+    (p5avg ? '<p class="small muted">Part 5 は1問あたり平均 ' + p5avg + '秒（目安 20秒）。時間はその問題を開いていた長さで数えています。</p>' : '') +
+    '<p class="small muted">答えた問題は、ふだんの練習と同じく、間違えたものが翌日から復習に戻ってきます。未回答の問題は記録していません。</p></div>' +
+    mockHistoryHtml() +
+    (S.mockLog ? '<h2>解いた問題（タップで答えと訳）</h2>' + reviewListHtml(S.mockLog) : '') +
+    '<a class="btn wide" href="#reading">もどる</a>');
+}
+function mockHistoryHtml() {
+  const h = (S.mocks || []).slice(-5).reverse(); if (!h.length) return '';
+  return '<h2>本番形式の記録（最近5回）</h2><div class="card">' + h.map((r) =>
+    '<div class="mock-row"><div class="spread"><span>' + r.date.slice(5).replace('-', '/') + '</span><b>' + r.c + ' / ' + r.n + '（' + pct(r.c, r.n) + '）・' + fmtTime(r.sec) + '</b></div>' +
+    '<div class="small muted">' + Object.keys(MOCK_PART).map((k) => MOCK_PART[k] + ' ' + pct(r.parts[k][1], r.parts[k][0])).join('　') + '</div></div>').join('') + '</div>';
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && S.mock) saveState(); });
+
 /* ---------- 記録 ---------- */
 function renderStats() {
   const days = []; for (let i = 13; i >= 0; i--) days.push(addDays(today(), -i));
@@ -559,7 +759,7 @@ function renderStats() {
     '<div class="card stat-grid"><div class="stat"><div class="v">' + t.n + '</div><div class="k">今日の問題数</div></div><div class="stat"><div class="v">' + pct(t.c, t.n) + '</div><div class="k">今日の正答率</div></div><div class="stat"><div class="v">' + dueTotal + '</div><div class="k">今日の復習</div></div></div>' +
     '<h2>日ごとの問題数と正答率（14日）</h2><div class="card"><div class="chart">' + chart + '</div></div>' +
     '<h2>苦手な文法の項目トップ5</h2><div class="card">' + weakRows + '</div>' +
-    '<h2>パート別（累計 ' + N + '問・' + pct(C, N) + '）</h2><div class="card">' + partRows + '</div>' +
+    '<h2>パート別（累計 ' + N + '問・' + pct(C, N) + '）</h2><div class="card">' + partRows + '</div>' + mockHistoryHtml() +
     '<h2>記録の保存</h2><div class="card"><p class="muted small">記録はこのブラウザの中だけにあります。機種変更やブラウザのデータ削除に備えて、ときどき書き出してください。</p>' +
     '<div class="row"><button class="btn" id="exp">書き出し（JSON）</button><label class="btn sub">読み込み<input type="file" id="imp" accept="application/json,.json" hidden></label></div>' +
     '<div class="row" style="margin-top:8px"><a class="btn sub" href="#glossary">用語集</a><button class="btn sub" id="reset">記録を消す</button></div></div>' +

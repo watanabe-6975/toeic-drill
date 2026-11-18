@@ -789,5 +789,541 @@ window.READING = (window.READING || []).concat([
    ]
   ]
  }
+},
+{
+ "type": "p7",
+ "genre": "チャット",
+ "title": "役員会の昼食の遅れ",
+ "text": "Rachel Kim [10:02 A.M.]: The caterer just called. They can't deliver the lunch for the board meeting until 12:45.\nOwen Price [10:03 A.M.]: The meeting breaks for lunch at 12:15, doesn't it?\nRachel Kim [10:04 A.M.]: Right. Should I look for another caterer?\nOwen Price [10:05 A.M.]: There's no time for that. Let's ask Ms. Grant if she can move the break to 12:45 instead.\nRachel Kim [10:06 A.M.]: Good idea. She's on a call right now, but I'll ask her as soon as she's done.\nOwen Price [10:07 A.M.]: Thanks. I'll let the caterer know we'll confirm by 11:00.",
+ "qs": [
+  [
+   "What problem does Ms. Kim mention?",
+   [
+    "A delivery will arrive late.",
+    "A meeting room is not available.",
+    "A caterer has raised its prices.",
+    "Some board members cannot attend."
+   ],
+   "They can't deliver the lunch for the board meeting until 12:45.",
+   "キムさんは『仕出し業者が12時45分まで昼食を届けられない』と伝えている。昼食の休憩は12時15分なので、配達が遅れるのが問題。部屋、値上げ、役員の欠席の話は出てこない。",
+   "rd/詳細"
+  ],
+  [
+   "At 10:05 A.M., what does Mr. Price most likely mean when he writes, \"There's no time for that\"?",
+   [
+    "It is too late to find a new caterer.",
+    "The meeting has been canceled.",
+    "He is too busy to talk now.",
+    "Lunch should be shorter than planned."
+   ],
+   "Should I look for another caterer?",
+   "意図を問う問題は、直前の発言とのやりとりで考える。キムさんの『別の業者を探すべき？』に対して『その時間はない』と答えているので、今から新しい業者を探すのは間に合わない、という意味。その後、休憩の時間をずらす案を出している。会議の中止や、昼食を短くする話ではない。",
+   "rd/意図"
+  ],
+  [
+   "What will Mr. Price most likely do next?",
+   [
+    "Contact the caterer",
+    "Call Ms. Grant",
+    "Change the meeting agenda",
+    "Order lunch from a restaurant"
+   ],
+   "I'll let the caterer know we'll confirm by 11:00.",
+   "プライスさんは最後に『11時までに確定すると業者に伝える』と書いている。次にするのは業者への連絡。グラントさんに聞くのはキムさんの役目。議題の変更や、レストランへの注文の話はない。",
+   "rd/推測"
+  ]
+ ],
+ "ja": {
+  "text": "レイチェル・キム［午前10時02分］：仕出し業者から今、電話がありました。役員会の昼食を12時45分まで届けられないそうです。\nオーウェン・プライス［午前10時03分］：会議は12時15分に昼食の休憩に入るんですよね？\nレイチェル・キム［午前10時04分］：そうです。別の業者を探しましょうか？\nオーウェン・プライス［午前10時05分］：その時間はありません。代わりに、休憩を12時45分にずらせないかグラントさんに聞いてみましょう。\nレイチェル・キム［午前10時06分］：いい考えですね。今は電話中なので、終わったらすぐに聞きます。\nオーウェン・プライス［午前10時07分］：ありがとう。11時までに確定すると業者に伝えておきます。",
+  "qs": [
+   [
+    "キムさんはどんな問題を伝えているか。",
+    "配達が遅れる。"
+   ],
+   [
+    "午前10時05分に、プライスさんが「その時間はありません」と書いているのは、おそらくどういう意味か。",
+    "新しい仕出し業者を探すには遅すぎる。"
+   ],
+   [
+    "プライスさんは次におそらく何をするか。",
+    "仕出し業者に連絡する"
+   ]
+  ]
+ }
+},
+{
+ "type": "p7",
+ "genre": "広告",
+ "title": "スポーツジムの再開",
+ "text": "Brookside Fitness Center: Grand Reopening\n\nAfter three months of renovations, Brookside Fitness Center is opening its doors again on Saturday, January 10. Our expanded facility now features a larger weight room, a second yoga studio, and brand-new showers and lockers.\n\nTo celebrate, we are offering new members 50 percent off their first three months. Current members will receive a free one-hour session with a personal trainer. These offers are valid through January 31.\n\nVisit our front desk or sign up online at www.brooksidefit.com. Our friendly staff will be happy to give you a tour.",
+ "qs": [
+  [
+   "What is NOT mentioned as a feature of the renovated center?",
+   [
+    "A swimming pool",
+    "A larger weight room",
+    "An additional yoga studio",
+    "New lockers"
+   ],
+   "Our expanded facility now features a larger weight room, a second yoga studio, and brand-new showers and lockers.",
+   "NOT問題。新しくなった設備は、広いウエイトルーム、2つ目のヨガスタジオ（an additional yoga studio と言い換え）、新しいシャワーとロッカー。プール（A swimming pool）は書かれていない。",
+   "rd/NOT問題"
+  ],
+  [
+   "What will current members receive?",
+   [
+    "A free training session",
+    "A discount on their membership",
+    "A new locker",
+    "A yoga mat"
+   ],
+   "Current members will receive a free one-hour session with a personal trainer.",
+   "今の会員は『パーソナルトレーナーとの1時間の無料セッション』を受けられる。会費の50%引きは新しい会員向けなので、ひっかけに注意。ロッカーやヨガマットがもらえるとは書いていない。",
+   "rd/詳細"
+  ],
+  [
+   "The word \"valid\" in paragraph 2 is closest in meaning to",
+   [
+    "effective",
+    "accurate",
+    "healthy",
+    "logical"
+   ],
+   "These offers are valid through January 31.",
+   "同義語の問題は、文の中での意味で選ぶ。These offers are valid through January 31 は『この特典は1月31日まで有効』なので、effective（有効な）が正解。accurate（正確な）、logical（筋の通った）は valid の別の意味（妥当な）に近いが、ここでは合わない。healthy は関係ない。",
+   "rd/同義語"
+  ]
+ ],
+ "ja": {
+  "text": "ブルックサイド・フィットネスセンター：リニューアルオープン\n\n3か月の改装を終え、ブルックサイド・フィットネスセンターは1月10日（土）に再びオープンします。広くなった施設には、より大きなウエイトルーム、2つ目のヨガスタジオ、真新しいシャワーとロッカーがそろっています。\n\nこれを記念して、新しく入会される方は最初の3か月の会費が50%引きになります。今の会員の方は、パーソナルトレーナーとの1時間のセッションを無料で受けられます。これらの特典は1月31日まで有効です。\n\n受付にお越しいただくか、www.brooksidefit.com からオンラインでお申し込みください。親切なスタッフが喜んで館内をご案内します。",
+  "qs": [
+   [
+    "改装されたセンターの特徴として述べられていないものはどれか。",
+    "プール"
+   ],
+   [
+    "今の会員は何を受けられるか。",
+    "無料のトレーニングのセッション"
+   ],
+   [
+    "第2段落の valid に最も意味が近いのは",
+    "有効な"
+   ]
+  ]
+ }
+},
+{
+ "type": "p7",
+ "genre": "記事",
+ "title": "バスの夜間運行の拡大",
+ "text": "Dunmore Bus Company Adds Evening Service\n\nDUNMORE (May 20) — Starting June 1, the Dunmore Bus Company will run buses until midnight on its three busiest routes. Currently, the last buses leave the city center at 9:30 P.M.\n\nThe change follows a survey conducted earlier this year, in which more than 60 percent of riders said they needed later service to get home from work. Many of those who responded work in restaurants and hospitals.\n\nTo pay for the additional service, the company will raise the price of a single ride from $2.00 to $2.25. Monthly passes will stay at $60. \"We believe most regular riders will not be affected,\" said company spokesperson Ana Lopez, \"since many of them already use monthly passes.\"",
+ "qs": [
+  [
+   "What is the article mainly about?",
+   [
+    "An extension of bus service hours",
+    "The opening of a new bus route",
+    "A survey of hospital workers",
+    "A change in the bus company's management"
+   ],
+   "the Dunmore Bus Company will run buses until midnight on its three busiest routes.",
+   "記事の中心は『バスを深夜0時まで走らせる』こと。今は最終が午後9時30分なので、運行時間の延長（extension of service hours）。新しい路線ができるのではなく、今ある3路線の時間をのばす。アンケートはきっかけで、記事の中心ではない。",
+   "rd/目的"
+  ],
+  [
+   "Why did the bus company make the change?",
+   [
+    "Many riders asked for later service.",
+    "Ticket sales had fallen.",
+    "A new hospital opened downtown.",
+    "The city required it to do so."
+   ],
+   "more than 60 percent of riders said they needed later service to get home from work",
+   "アンケートで6割を超える利用者が『仕事帰りのために遅い便が必要』と答えたことがきっかけ。乗車券の売り上げの減少、病院の開業、市の指示は書かれていない。",
+   "rd/詳細"
+  ],
+  [
+   "What is suggested about riders who use monthly passes?",
+   [
+    "They will not pay more than before.",
+    "They will receive a discount in June.",
+    "They mostly work in restaurants.",
+    "They must buy new passes by June 1."
+   ],
+   "Monthly passes will stay at $60.",
+   "値上げするのは1回乗車の料金で、『定期券は60ドルのまま』とある。ロペスさんの『常連の多くは定期券を使っているので影響を受けない』という発言とも合う。6月の割引や、新しい定期券を買う必要があるとは書いていない。飲食店で働くのはアンケートに答えた人の多くで、定期券の利用者のことではない。",
+   "rd/推測"
+  ]
+ ],
+ "ja": {
+  "text": "ダンモア・バス会社が夜の便を増やす\n\nダンモア（5月20日）：6月1日から、ダンモア・バス会社は、最も利用の多い3つの路線でバスを深夜0時まで走らせる。今は、最終バスが午後9時30分に中心街を出ている。\n\nこの変更は、今年の初めに行ったアンケートを受けたもので、その中で利用者の6割を超える人が、仕事から家に帰るためにもっと遅い便が必要だと答えた。答えた人の多くは、飲食店や病院で働いている。\n\n増やす便の費用をまかなうため、会社は1回乗車の料金を2ドルから2ドル25セントに上げる。定期券は60ドルのまま変わらない。「いつも乗る方の多くはすでに定期券を使っているので、ほとんどの方には影響がないと考えています」と、会社の広報担当のアナ・ロペス氏は話した。",
+  "qs": [
+   [
+    "記事は主に何についてのものか。",
+    "バスの運行時間の延長"
+   ],
+   [
+    "バス会社はなぜ変更をしたのか。",
+    "多くの利用者が遅い便を求めた。"
+   ],
+   [
+    "定期券を使う利用者について何がわかるか。",
+    "前より多く払うことはない。"
+   ]
+  ]
+ }
+},
+{
+ "type": "p7",
+ "genre": "メール",
+ "title": "パンフレットの注文",
+ "text": "From: Olivia Grant\nTo: Samuel Reyes\nDate: November 4\nSubject: Brochure order\n\nDear Mr. Reyes,\n\nThank you for sending the sample brochures so quickly. Our team was very pleased with the paper quality and the colors.\n\nWe would like to place an order for 2,000 copies. However, we have made two small changes to the design. First, the photo on the cover has been replaced with a new one. Second, our office phone number on the back page has changed. I have attached the updated files to this e-mail.\n\nWe need the brochures by November 20 for a trade show in Boston. If that is not possible, please let me know by the end of this week so that we can make other arrangements.\n\nBest regards,\nOlivia Grant\nMarketing Manager, Fairmont Design",
+ "qs": [
+  [
+   "Why did Ms. Grant write the e-mail?",
+   [
+    "To place an order",
+    "To request a sample",
+    "To complain about a delay",
+    "To invite Mr. Reyes to a trade show"
+   ],
+   "We would like to place an order for 2,000 copies.",
+   "見本へのお礼のあと、『2,000部を注文したい』と書いている。見本はもう受け取っているので request a sample ではない。遅れへの苦情や、見本市への招待ではない（見本市は納期の理由として出てくるだけ）。",
+   "rd/目的"
+  ],
+  [
+   "What is indicated about the sample brochures?",
+   [
+    "Ms. Grant's team liked them.",
+    "They were printed on the wrong paper.",
+    "They arrived later than expected.",
+    "They will be shown at a trade show."
+   ],
+   "Our team was very pleased with the paper quality and the colors.",
+   "『チームは紙の質と色にとても満足した』とあるので、見本は気に入られた。紙が違った、届くのが遅かった（実際は so quickly＝とても早く届いた）は逆。見本市で配るのは注文する本番のパンフレット。",
+   "rd/詳細"
+  ],
+  [
+   "What has been changed in the design?",
+   [
+    "A telephone number",
+    "The colors of the cover",
+    "The size of the brochure",
+    "The company logo"
+   ],
+   "our office phone number on the back page has changed",
+   "変更点は2つで、表紙の写真と、裏表紙の会社の電話番号。phone number を telephone number と言い換えた選択肢が正解。色はむしろほめられていて、変えていない。大きさやロゴの話はない。",
+   "rd/詳細"
+  ],
+  [
+   "What does Ms. Grant ask Mr. Reyes to do if he cannot meet the deadline?",
+   [
+    "Inform her by the end of the week",
+    "Print fewer copies",
+    "Send the brochures to Boston",
+    "Use the old design files"
+   ],
+   "If that is not possible, please let me know by the end of this week",
+   "『11月20日までが無理なら、今週末までに知らせてほしい』と頼んでいる。let me know を Inform her と言い換えている。部数を減らす、古いデータを使う、という話はない。ボストンは見本市の場所。",
+   "rd/詳細"
+  ]
+ ],
+ "ja": {
+  "text": "差出人：オリビア・グラント\n宛先：サミュエル・レイエス\n日付：11月4日\n件名：パンフレットの注文\n\nレイエス様\n\nパンフレットの見本をすぐに送っていただき、ありがとうございました。私どものチームは、紙の質と色にとても満足しています。\n\n2,000部を注文したいと思います。ただ、デザインに小さな変更を2つ加えました。1つ目に、表紙の写真を新しいものに差し替えました。2つ目に、裏表紙の当社の電話番号が変わりました。新しいデータをこのメールに添付しています。\n\nボストンでの見本市のため、パンフレットは11月20日までに必要です。それが難しい場合は、ほかの手配ができるよう、今週末までにお知らせください。\n\nよろしくお願いいたします。\nオリビア・グラント\nフェアモント・デザイン マーケティング部長",
+  "qs": [
+   [
+    "グラントさんはなぜこのメールを書いたのか。",
+    "注文をするため"
+   ],
+   [
+    "パンフレットの見本について何が示されているか。",
+    "グラントさんのチームが気に入った。"
+   ],
+   [
+    "デザインで何が変わったか。",
+    "電話番号"
+   ],
+   [
+    "期限に間に合わない場合、グラントさんはレイエスさんに何をするよう頼んでいるか。",
+    "週末までに知らせる"
+   ]
+  ]
+ }
+},
+{
+ "type": "p7",
+ "genre": "告知",
+ "title": "給湯室の冷蔵庫の片付け",
+ "text": "ATTENTION: Fourth-Floor Kitchen\n\nThe refrigerator in the fourth-floor kitchen will be cleaned out this Friday, March 21, at 5:00 P.M. Any food left inside at that time will be thrown away. However, containers with your name and the date written on them will be kept until Monday.\n\nAlso, please remember to run the dishwasher when it is full. Clean dishes should be put away by the first person to arrive each morning.\n\nThank you for helping keep our kitchen tidy.\nFacilities Team",
+ "qs": [
+  [
+   "What will happen on March 21?",
+   [
+    "The refrigerator will be emptied.",
+    "A new dishwasher will be installed.",
+    "The kitchen will be closed for repairs.",
+    "Employees will receive free lunches."
+   ],
+   "The refrigerator in the fourth-floor kitchen will be cleaned out this Friday, March 21, at 5:00 P.M.",
+   "3月21日の午後5時に『冷蔵庫を片付ける（clean out）』とある。中身を出して空にするので emptied と言い換えた選択肢が正解。食洗機の設置、給湯室の閉鎖、無料の昼食の話はない。",
+   "rd/詳細"
+  ],
+  [
+   "How can employees keep their food in the refrigerator after Friday?",
+   [
+    "By labeling their containers",
+    "By moving their food to the freezer",
+    "By asking the Facilities Team",
+    "By eating it before 5:00 P.M. on Monday"
+   ],
+   "However, containers with your name and the date written on them will be kept until Monday.",
+   "『名前と日付を書いた容器は月曜まで残す』とある。名前と日付を書くことを labeling（ラベルを付ける）と言い換えている。冷凍庫に移す、設備チームに頼む、という話はない。",
+   "rd/詳細"
+  ],
+  [
+   "According to the notice, who should put away clean dishes?",
+   [
+    "The first person to arrive in the morning",
+    "The members of the Facilities Team",
+    "The person who used the dishes",
+    "The last person to leave the office"
+   ],
+   "Clean dishes should be put away by the first person to arrive each morning.",
+   "『きれいな食器は、毎朝最初に来た人が片付ける』とある。設備チームはこの告知を出した部署。使った本人や、最後に帰る人とは書いていない。",
+   "rd/詳細"
+  ]
+ ],
+ "ja": {
+  "text": "お知らせ：4階の給湯室\n\n4階の給湯室の冷蔵庫を、今週の金曜日、3月21日の午後5時に片付けます。その時点で中に残っている食べ物はすべて処分します。ただし、名前と日付を書いた容器は月曜日まで残しておきます。\n\nまた、食器洗い機がいっぱいになったら、忘れずに動かしてください。きれいになった食器は、毎朝最初に来た人が片付けてください。\n\n給湯室をきれいに保つためのご協力に感謝します。\n設備チーム",
+  "qs": [
+   [
+    "3月21日に何が起きるか。",
+    "冷蔵庫が空にされる。"
+   ],
+   [
+    "社員は、金曜日のあとも冷蔵庫に食べ物を残すにはどうすればよいか。",
+    "容器にラベルを付けることで"
+   ],
+   [
+    "告知によると、きれいな食器は誰が片付けるべきか。",
+    "朝最初に来た人"
+   ]
+  ]
+ }
+},
+{
+ "type": "p7",
+ "genre": "手紙",
+ "title": "図書館カードの更新",
+ "text": "Dear Ms. Romero,\n\nOur records show that your Fairview Public Library card will expire on May 31. To renew your card, simply visit any library branch and show a photo ID along with proof of your current address, such as a utility bill. Renewal is free and takes only a few minutes.\n\nIf your card expires, you will no longer be able to borrow materials or use our online databases. However, any items you currently have checked out may still be returned at any branch.\n\nWe also invite you to try our new mobile app, which allows you to renew borrowed items and reserve books from your phone.\n\nSincerely,\nFairview Public Library",
+ "qs": [
+  [
+   "Why was the letter sent to Ms. Romero?",
+   [
+    "To remind her that her card needs to be renewed",
+    "To ask her to return an overdue book",
+    "To announce the opening of a new branch",
+    "To thank her for a donation"
+   ],
+   "Our records show that your Fairview Public Library card will expire on May 31.",
+   "手紙の最初で『図書館カードの期限が5月31日に切れる』と伝え、更新の方法を説明している。延滞した本の返却、新しい分館、寄付へのお礼の話ではない。",
+   "rd/目的"
+  ],
+  [
+   "What is Ms. Romero asked to bring to the library?",
+   [
+    "A document showing where she lives",
+    "A completed application form",
+    "A recent photograph",
+    "A fee for the renewal"
+   ],
+   "show a photo ID along with proof of your current address",
+   "『写真付きの身分証と、今の住所を証明するもの（公共料金の請求書など）』を見せるよう書いている。proof of your current address を a document showing where she lives と言い換えている。写真付きの身分証は必要だが、写真そのものではない。更新は無料。",
+   "rd/詳細"
+  ],
+  [
+   "What will Ms. Romero be unable to do if her card expires?",
+   [
+    "Borrow materials",
+    "Return books she has borrowed",
+    "Visit library branches",
+    "Download the mobile app"
+   ],
+   "you will no longer be able to borrow materials or use our online databases",
+   "『期限が切れると、資料を借りたりオンラインのデータベースを使ったりできなくなる』とある。借りている本は『どの分館でも返せる』とあるので、Return books はできる。分館に行くことやアプリを入れることができなくなるとは書いていない。",
+   "rd/詳細"
+  ],
+  [
+   "What is indicated about the mobile app?",
+   [
+    "It allows users to reserve books.",
+    "It replaces library cards.",
+    "It costs a small monthly fee.",
+    "It will be released on May 31."
+   ],
+   "which allows you to renew borrowed items and reserve books from your phone",
+   "アプリでは『借りた本の貸出延長と、本の予約ができる』とある。カードの代わりになる、月額料金がかかる、5月31日に公開される、とは書いていない。5月31日はカードの期限。",
+   "rd/詳細"
+  ]
+ ],
+ "ja": {
+  "text": "ロメロ様\n\n当館の記録によると、あなたのフェアビュー公共図書館のカードは5月31日に期限が切れます。カードを更新するには、どの分館でもよいのでお越しいただき、写真付きの身分証と、公共料金の請求書など今の住所を証明するものを見せてください。更新は無料で、数分で終わります。\n\nカードの期限が切れると、資料を借りたり、オンラインのデータベースを使ったりできなくなります。ただし、今借りている資料は、どの分館でも返却できます。\n\nまた、新しいスマートフォン用アプリもぜひお試しください。アプリでは、借りている資料の貸出延長や、本の予約が電話からできます。\n\nよろしくお願いいたします。\nフェアビュー公共図書館",
+  "qs": [
+   [
+    "ロメロさんになぜこの手紙が送られたのか。",
+    "カードを更新する必要があることを知らせるため"
+   ],
+   [
+    "ロメロさんは図書館に何を持ってくるよう頼まれているか。",
+    "住所を示す書類"
+   ],
+   [
+    "カードの期限が切れると、ロメロさんは何ができなくなるか。",
+    "資料を借りること"
+   ],
+   [
+    "アプリについて何が示されているか。",
+    "本を予約できる。"
+   ]
+  ]
+ }
+},
+{
+ "type": "p7",
+ "genre": "チャット",
+ "title": "紙コップの数が足りない",
+ "text": "Diego Alvarez [3:41 P.M.]: Hi Sophie, are you still at the warehouse?\nSophie Turner [3:42 P.M.]: Yes, I'm finishing the inventory count. Why?\nDiego Alvarez [3:43 P.M.]: A customer just called about the order for Hillcrest Café. They say they received 20 boxes of paper cups instead of 30.\nSophie Turner [3:45 P.M.]: That's strange. Our records show that 30 were loaded onto the truck this morning.\nDiego Alvarez [3:46 P.M.]: Could some have been left on the truck?\nSophie Turner [3:47 P.M.]: I'll check with the driver. He should be back here by 4:30.\nDiego Alvarez [3:48 P.M.]: Thanks. I'll tell the café we're looking into it.",
+ "qs": [
+  [
+   "What is Ms. Turner doing when Mr. Alvarez contacts her?",
+   [
+    "Counting stock",
+    "Driving a truck",
+    "Visiting a café",
+    "Taking a phone call"
+   ],
+   "Yes, I'm finishing the inventory count.",
+   "ターナーさんは『在庫を数え終えるところ』と答えている。inventory count を Counting stock と言い換えている。トラックを運転しているのは運転手。カフェからの電話を受けたのはアルバレスさん。",
+   "rd/詳細"
+  ],
+  [
+   "What problem does Mr. Alvarez report?",
+   [
+    "A customer received fewer items than expected.",
+    "A delivery truck broke down.",
+    "Some paper cups were damaged.",
+    "A café canceled its order."
+   ],
+   "They say they received 20 boxes of paper cups instead of 30.",
+   "『30箱のはずが20箱しか届いていない』とお客様から連絡があった。届いた数が少ないので fewer items が正解。トラックの故障、紙コップの破損、注文の取り消しの話はない。",
+   "rd/詳細"
+  ],
+  [
+   "At 3:45 P.M., what does Ms. Turner most likely mean when she writes, \"That's strange\"?",
+   [
+    "She expected the full order to have been delivered.",
+    "She does not know Hillcrest Café.",
+    "She thinks the café ordered too many cups.",
+    "She has not finished the inventory count."
+   ],
+   "Our records show that 30 were loaded onto the truck this morning.",
+   "意図を問う問題。直後に『記録では今朝30箱をトラックに積んだ』と続けている。全部積んだはずなのに20箱しか届いていないのがおかしい、という意味。カフェを知らない、注文が多すぎる、在庫数えが終わっていない、という意味ではない。",
+   "rd/意図"
+  ],
+  [
+   "What will Ms. Turner most likely do next?",
+   [
+    "Speak with a driver",
+    "Call Hillcrest Café",
+    "Load more boxes onto a truck",
+    "Update a customer's order"
+   ],
+   "I'll check with the driver. He should be back here by 4:30.",
+   "ターナーさんは『運転手に確認する。4時30分までに戻るはず』と書いている。カフェに連絡するのはアルバレスさん。箱を積み直す、注文を変える、とは書いていない。",
+   "rd/推測"
+  ]
+ ],
+ "ja": {
+  "text": "ディエゴ・アルバレス［午後3時41分］：ソフィーさん、まだ倉庫にいますか？\nソフィー・ターナー［午後3時42分］：はい、在庫の数を数え終えるところです。どうしましたか？\nディエゴ・アルバレス［午後3時43分］：今、ヒルクレスト・カフェの注文の件でお客様から電話がありました。紙コップが30箱ではなく20箱しか届いていないそうです。\nソフィー・ターナー［午後3時45分］：おかしいですね。記録では、今朝30箱をトラックに積んでいます。\nディエゴ・アルバレス［午後3時46分］：何箱かトラックに残っているということはありますか？\nソフィー・ターナー［午後3時47分］：運転手に確認します。4時30分までにはここに戻るはずです。\nディエゴ・アルバレス［午後3時48分］：ありがとう。カフェには調べているところだと伝えます。",
+  "qs": [
+   [
+    "アルバレスさんが連絡したとき、ターナーさんは何をしているか。",
+    "在庫を数えている"
+   ],
+   [
+    "アルバレスさんはどんな問題を伝えているか。",
+    "お客様に届いた品物が予定より少なかった。"
+   ],
+   [
+    "午後3時45分に、ターナーさんが「おかしいですね」と書いているのは、おそらくどういう意味か。",
+    "注文の品はすべて届いたはずだと思っていた。"
+   ],
+   [
+    "ターナーさんは次におそらく何をするか。",
+    "運転手と話す"
+   ]
+  ]
+ }
+},
+{
+ "type": "p7",
+ "genre": "ウェブページ",
+ "title": "設計事務所の紹介",
+ "text": "About Hollis & Webb\n\nHollis & Webb was founded in 1998 by architects Clara Hollis and Martin Webb in a small office above a bakery in Portland. The firm's first major project was the renovation of the city's old train station, which won a national design award in 2003.\n\nToday, the firm employs more than 120 people in offices in Portland, Denver, and Austin. While Hollis & Webb is best known for designing public buildings such as libraries and schools, it has recently begun to take on residential projects as well.\n\nThe firm is committed to sustainable design. Every new building it designs must meet strict energy-efficiency standards.",
+ "qs": [
+  [
+   "What is indicated about the firm's first major project?",
+   [
+    "It received a national award.",
+    "It was a bakery in Portland.",
+    "It was completed in 1998.",
+    "It was designed for a school."
+   ],
+   "which won a national design award in 2003",
+   "最初の大きな仕事は古い駅の改修で、『2003年に全国的なデザイン賞を取った』とある。パン屋は最初の事務所があった建物で、仕事ではない。1998年は会社ができた年。学校は今の主な仕事の例。",
+   "rd/詳細"
+  ],
+  [
+   "What is Hollis & Webb best known for?",
+   [
+    "Designing public facilities",
+    "Building private homes",
+    "Renovating train stations",
+    "Teaching architecture"
+   ],
+   "best known for designing public buildings such as libraries and schools",
+   "『図書館や学校などの公共の建物の設計で最もよく知られている』とある。public buildings を public facilities と言い換えている。住宅（residential projects）は最近始めたもので、よく知られているものではない。駅の改修は最初の大きな仕事の1つだけ。",
+   "rd/詳細"
+  ],
+  [
+   "The word \"committed\" in paragraph 3 is closest in meaning to",
+   [
+    "dedicated",
+    "assigned",
+    "limited",
+    "admitted"
+   ],
+   "The firm is committed to sustainable design.",
+   "同義語の問題は、文の中の意味で選ぶ。be committed to ~ は『〜に力を注いでいる、〜を大切にしている』なので、dedicated（打ち込んでいる）が正解。assigned（割り当てられた）、limited（限られた）、admitted（認められた）は意味が合わない。",
+   "rd/同義語"
+  ]
+ ],
+ "ja": {
+  "text": "ホリス＆ウェッブについて\n\nホリス＆ウェッブは、1998年に建築家のクララ・ホリスとマーティン・ウェッブが、ポートランドのパン屋の2階の小さな事務所で始めました。最初の大きな仕事は市の古い駅の改修で、2003年に全国的なデザイン賞を受けました。\n\n今では、ポートランド、デンバー、オースティンの事務所で120人を超える人が働いています。ホリス＆ウェッブは図書館や学校などの公共の建物の設計で最もよく知られていますが、最近は住宅の仕事も手がけ始めました。\n\n当社は、環境に配慮した設計に力を注いでいます。当社が設計する新しい建物は、すべて厳しい省エネルギーの基準を満たさなければなりません。",
+  "qs": [
+   [
+    "会社の最初の大きな仕事について何が示されているか。",
+    "全国的な賞を受けた。"
+   ],
+   [
+    "ホリス＆ウェッブは何で最もよく知られているか。",
+    "公共施設の設計"
+   ],
+   [
+    "第3段落の committed に最も意味が近いのは",
+    "打ち込んでいる"
+   ]
+  ]
+ }
 }
 ]);
