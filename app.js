@@ -1,7 +1,7 @@
 'use strict';
 /* TOEIC Drill — 文法・読解・リスニングの「解く練習」アプリ（ビルド不要の静的アプリ）。リーディングは本番形式の通し（75分）も解ける */
 
-const APP_VERSION = 4; // sw.js の VERSION（toeic-drill-v4）と同じ数字にする。tools/check.py で点検
+const APP_VERSION = 5; // sw.js の VERSION（toeic-drill-v5）と同じ数字にする。tools/check.py で点検
 const EXAM_DATE = '2026-12-19';
 const STORE_KEY = 'toeicDrill.v1';
 const CAT = { pos: '品詞', tense: '時制・態', prep: '前置詞', conj: '接続詞', rel: '関係詞', usage: '語法' };
@@ -43,7 +43,7 @@ const joinDocs = (docs, texts) => docs.map((d, i) => '〔文書' + (i + 1) + '�
   const id = 'rd' + hash(r.title + text.slice(0, 80));
   const ja = r.ja || { text: '', qs: [] };
   const jaText = r.docs ? joinDocs(r.docs, ja.docs || []) : ja.text;
-  const set = { id, kind: 'rd', type: r.type, genre: r.genre, title: r.title, text, ja: jaText, ndocs: r.docs ? r.docs.length : 1, qs: [] };
+  const set = { id, kind: 'rd', type: r.type, genre: r.genre, title: r.title, text, ja: jaText, ndocs: r.docs ? r.docs.length : 1, full: !!r.full, qs: [] };
   r.qs.forEach(([q, o, ev, ex, tag], i) => { const evs = [].concat(ev); const x = { id: id + '-' + i, kind: 'rd', set: id, q, o, ans: o[0], ev: evs[0], evs, ex, tag: tag || null, ja: ja.qs[i] || ['', ''] }; set.qs.push(x); DB.byId[x.id] = x; });
   DB.sets.push(set); DB.byId[id] = set;
 });
@@ -568,16 +568,24 @@ function buildMock() {
   const qids = (set) => set.qs.map((q) => q.id);
   const p5 = freshFirst(DB.p5, (q) => [q.id]).slice(0, 30).map((q) => q.id);
   const p6 = freshFirst(DB.sets.filter((x) => x.type === 'p6'), qids).slice(0, 4);
-  // Part 7：本番と同じく、2つの文書を2セット・3つの文書を3セット（計25問）。足りない分と残りは1つの文書のセットで54問にする
-  const multi = freshFirst(DB.sets.filter((x) => x.ndocs === 2), qids).slice(0, 2).concat(freshFirst(DB.sets.filter((x) => x.ndocs === 3), qids).slice(0, 3));
-  const pool7 = freshFirst(DB.sets.filter((x) => x.type === 'p7' && x.ndocs === 1), qids);
-  const p7 = []; let n7 = multi.reduce((n, x) => n + x.qs.length, 0);
-  pool7.forEach((x) => { if (n7 + x.qs.length <= 54) { p7.push(x); n7 += x.qs.length; } });
+  // Part 7：本番の長さのセット（full）を先に選ぶ。その中では まだ解いていない → 前に解いた日が古い 順
+  const prefer = (pool) => { const f = freshFirst(pool, qids); return f.filter((x) => x.full).concat(f.filter((x) => !x.full)); };
+  const count = (list) => list.reduce((n, x) => n + x.qs.length, 0);
+  // 本番と同じく、2つの文書を2セット・3つの文書を3セット（計25問）
+  const multi = prefer(DB.sets.filter((x) => x.ndocs === 2)).slice(0, 2).concat(prefer(DB.sets.filter((x) => x.ndocs === 3)).slice(0, 3));
+  // 1つの文書は本番と同じく 2問×4・3問×3・4問×3（計29問）
+  const singles = DB.sets.filter((x) => x.type === 'p7' && x.ndocs === 1);
+  const p7 = [];
+  [[2, 4], [3, 3], [4, 3]].forEach(([k, n]) => p7.push(...prefer(singles.filter((x) => x.qs.length === k)).slice(0, n)));
+  let n7 = count(p7) + count(multi);
+  // セットが足りないときは、残りの1つの文書のセットで54問に近づける
+  const rest = prefer(singles.filter((x) => !p7.includes(x)));
+  rest.forEach((x) => { if (n7 + x.qs.length <= 54) { p7.push(x); n7 += x.qs.length; } });
   if (n7 === 53) { // 2問のセットを3問のセットに入れ替えて54問にそろえる
-    const out = p7.findIndex((x) => x.qs.length === 2); const inn = pool7.find((x) => x.qs.length === 3 && !p7.includes(x));
+    const out = p7.findIndex((x) => x.qs.length === 2); const inn = rest.find((x) => x.qs.length === 3 && !p7.includes(x));
     if (out >= 0 && inn) p7.splice(out, 1, inn);
   }
-  p7.sort((a, b) => a.qs.length - b.qs.length); // 設問の少ないセットから
+  p7.sort((a, b) => a.qs.length - b.qs.length); // 設問の少ないセットから（2問→3問→4問）
   p7.push(...multi.sort((a, b) => a.ndocs - b.ndocs)); // 最後に2つの文書、3つの文書の順
   const ids = p5.concat(...p6.map(qids), ...p7.map(qids));
   const opts = {}; ids.forEach((id) => { opts[id] = shuffle(DB.byId[id].o); });

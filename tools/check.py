@@ -16,6 +16,8 @@
 - リスニング: Part 2 は選択肢3つで重複なし / Part 3 は選択肢4つ・根拠の文が会話にそのまま存在するか
 - 用語: 解説の【用語】がすべて用語集にあるか / 用語集の語がどこかで使われているか
 - 日本語訳: すべての問題・本文・会話に訳があるか / 訳の数（設問数・発言数）が合っているか
+- 本番の長さのセット（full: true）: 本文の語数が本番の目安以上か
+  （1つの文書 2問 100語・3問 150語・4問 250語／2つの文書 350語／3つの文書 450語）
 - 版番号: sw.js の VERSION の数字と app.js の APP_VERSION が一致するか
 """
 import json
@@ -125,7 +127,7 @@ for where, it in p5:
 
 # ---------- 長文 ----------
 sets = [(f"reading_p6.js#{i + 1}", r) for i, r in enumerate(load("reading_p6.js", "READING"))]
-for f in ("reading_p7.js", "reading_p7b.js", "reading_p7m.js"):
+for f in ("reading_p7.js", "reading_p7b.js", "reading_p7m.js", "reading_p7f.js", "reading_p7f2.js", "reading_p7mf.js", "reading_p7mf2.js"):
     sets += [(f"{f}#{i + 1}", r) for i, r in enumerate(load(f, "READING"))]
 titles = set()
 for where, r in sets:
@@ -162,6 +164,11 @@ for where, r in sets:
             ja_ok(f"{where} 文書{k + 1}", t, "文書の訳")
     if r.get("type") not in ("p6", "p7"):
         err(where, "type は p6 か p7")
+    if r.get("full"):
+        words = len(r["text"].split())
+        need = {2: 350, 3: 450}.get(len(docs), 0) if docs else {2: 100, 3: 150, 4: 250}.get(len(r["qs"]), 250)
+        if words < need:
+            err(where, f"本番の長さのセットなのに本文が{words}語（{need}語以上のはず）")
     if r["title"] in titles:
         err(where, "タイトルが重複")
     titles.add(r["title"])
@@ -290,6 +297,10 @@ for c in CATS:
 n_multi = Counter(len(r["docs"]) for _, r in sets if r.get("docs"))
 n_p7 = sum(1 for _, r in sets if r['type'] == 'p7')
 print(f"- Part 6: {sum(1 for _, r in sets if r['type'] == 'p6')}セット / Part 7: {n_p7}セット（1つの文書 {n_p7 - sum(n_multi.values())}・2つの文書 {n_multi[2]}・3つの文書 {n_multi[3]}）（計{len(sets)}セット・{n_rd_q}問）")
+full = [r for _, r in sets if r.get("full")]
+n_full_multi = Counter(len(r["docs"]) for r in full if r.get("docs"))
+n_full_single = Counter(len(r["qs"]) for r in full if not r.get("docs"))
+print(f"  - うち本番の長さ: {len(full)}セット（1つの文書 2問{n_full_single[2]}・3問{n_full_single[3]}・4問{n_full_single[4]}／2つの文書 {n_full_multi[2]}・3つの文書 {n_full_multi[3]}）")
 print(f"- リスニング: Part 2 {len(lis['p2'])}問 + Part 3 {len(lis['p3'])}会話{n_p3_q}問（計{len(lis['p2']) + n_p3_q}問）")
 print(f"- 用語集: {len(gloss)}語")
 print(f"- 文法の小項目: {len(tag_count)}種類")
