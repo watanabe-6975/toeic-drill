@@ -1,7 +1,7 @@
 'use strict';
 /* TOEIC Drill — 文法・読解・リスニングの「解く練習」アプリ（ビルド不要の静的アプリ）。リーディングは本番形式の通し（75分）も解ける */
 
-const APP_VERSION = 5; // sw.js の VERSION（toeic-drill-v5）と同じ数字にする。tools/check.py で点検
+const APP_VERSION = 6; // sw.js の VERSION（toeic-drill-v6）と同じ数字にする。tools/check.py で点検
 const EXAM_DATE = '2026-12-19';
 const STORE_KEY = 'toeicDrill.v1';
 const CAT = { pos: '品詞', tense: '時制・態', prep: '前置詞', conj: '接続詞', rel: '関係詞', usage: '語法' };
@@ -69,6 +69,7 @@ function loadState() {
     if (raw) S = Object.assign(blankState(), JSON.parse(raw));
   } catch (e) { storageOK = false; S = blankState(); }
   S.settings = Object.assign(blankState().settings, S.settings || {});
+  loadDev(); ensureBy();
 }
 function saveState() {
   if (DEMO) return;
@@ -79,6 +80,90 @@ function showNotice() {
   const n = $('#notice');
   if (!storageOK) { n.hidden = false; n.textContent = 'この端末では記録を保存できません（プライベートモード等）。解くことはできますが、閉じると記録は消えます。'; }
   else n.hidden = true;
+}
+
+/* ---------- 端末ごとの記録（iPad とスマホなど2台の記録をまとめるため） ----------
+   S.by[端末ID] = { items: {問題ID: [回数, 正解数]}, log: {日付: {n, c, p}}, tags: {タグ: [回数, 正解数]} }
+   各端末は自分の欄だけを増やす。どの欄も増えるだけなので、まとめるときは端末ごとに大きい方（＝新しい方）を取れば二重に数えない。
+   合計（S.items の n/c、S.log、S.tags）は全端末の欄を足したもの。画面はこれまでどおり合計を見る。
+   端末IDは記録とは別のキーに置き、書き出しに含めない。v5 までの記録は、どの端末でも同じ欄 "old" に入れる。 */
+const DEV_KEY = 'toeicDrill.dev';
+let DEV = '';
+function newDev() { DEV = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); try { localStorage.setItem(DEV_KEY, DEV); } catch (e) { /* 保存できなくても動く */ } }
+function loadDev() { try { DEV = localStorage.getItem(DEV_KEY) || ''; } catch (e) { DEV = ''; } if (!DEV) newDev(); }
+const emptyBucket = () => ({ items: {}, log: {}, tags: {} });
+const bump = (o, k, n, c) => { const x = o[k] || (o[k] = [0, 0]); x[0] += n; x[1] += c; };
+function bumpLog(log, d, L) {
+  const x = log[d] || (log[d] = { n: 0, c: 0, p: {} }); x.n += L.n || 0; x.c += L.c || 0;
+  Object.entries(L.p || {}).forEach(([k, v]) => bump(x.p, k, v[0], v[1]));
+}
+function totalsBucket(src) { // 合計の形の記録を、端末の欄の形にする
+  const b = emptyBucket();
+  Object.entries(src.items || {}).forEach(([id, r]) => bump(b.items, id, r.n || 0, r.c || 0));
+  Object.entries(src.log || {}).forEach(([d, L]) => bumpLog(b.log, d, L));
+  Object.entries(src.tags || {}).forEach(([k, v]) => bump(b.tags, k, v[0], v[1]));
+  return b;
+}
+function sumBuckets(by) {
+  const t = emptyBucket();
+  Object.values(by).forEach((b) => {
+    Object.entries(b.items || {}).forEach(([id, v]) => bump(t.items, id, v[0], v[1]));
+    Object.entries(b.log || {}).forEach(([d, L]) => bumpLog(t.log, d, L));
+    Object.entries(b.tags || {}).forEach(([k, v]) => bump(t.tags, k, v[0], v[1]));
+  });
+  return t;
+}
+function maxBucket(a, b) { // 同じ端末の欄の古い写しと新しい写し → 大きい方
+  const mx = (o, k, v) => { const x = o[k] || (o[k] = [0, 0]); x[0] = Math.max(x[0], v[0]); x[1] = Math.max(x[1], v[1]); };
+  const out = JSON.parse(JSON.stringify(a));
+  Object.entries(b.items || {}).forEach(([id, v]) => mx(out.items, id, v));
+  Object.entries(b.tags || {}).forEach(([k, v]) => mx(out.tags, k, v));
+  Object.entries(b.log || {}).forEach(([d, L]) => {
+    const x = out.log[d] || (out.log[d] = { n: 0, c: 0, p: {} }); x.n = Math.max(x.n, L.n || 0); x.c = Math.max(x.c, L.c || 0);
+    Object.entries(L.p || {}).forEach(([k, v]) => mx(x.p, k, v));
+  });
+  return out;
+}
+/* 端末の欄をそろえる。v5 までの記録は "old" へ。合計が欄の和より多い分（古い版で解いた分など）はこの端末の欄へ */
+function ensureBy() {
+  if (!S.by || typeof S.by !== 'object') { S.by = { old: totalsBucket(S) }; return; }
+  const sum = sumBuckets(S.by); const mine = S.by[DEV] || (S.by[DEV] = emptyBucket());
+  const over = (a, b) => Math.max(0, (a || 0) - (b || 0));
+  Object.entries(S.items).forEach(([id, r]) => { const s = sum.items[id] || [0, 0]; const n = over(r.n, s[0]), c = over(r.c, s[1]); if (n || c) bump(mine.items, id, n, c); });
+  Object.entries(S.tags).forEach(([k, v]) => { const s = sum.tags[k] || [0, 0]; const n = over(v[0], s[0]), c = over(v[1], s[1]); if (n || c) bump(mine.tags, k, n, c); });
+  Object.entries(S.log).forEach(([d, L]) => {
+    const s = sum.log[d] || { n: 0, c: 0, p: {} }; const p = {};
+    Object.entries(L.p || {}).forEach(([k, v]) => { const sp = s.p[k] || [0, 0]; const n = over(v[0], sp[0]), c = over(v[1], sp[1]); if (n || c) p[k] = [n, c]; });
+    const n = over(L.n, s.n), c = over(L.c, s.c); if (n || c || Object.keys(p).length) bumpLog(mine.log, d, { n, c, p });
+  });
+}
+const myBucket = () => { if (!DEV) loadDev(); if (!S.by) ensureBy(); return S.by[DEV] || (S.by[DEV] = emptyBucket()); };
+/* 別の端末で書き出した記録を、今の記録にまとめる。戻り値は画面に出す説明 */
+function mergeState(d) {
+  const before = Object.values(S.log).reduce((n, L) => n + L.n, 0);
+  const incBy = d.by && typeof d.by === 'object' ? d.by : { old: totalsBucket(d) };
+  Object.entries(incBy).forEach(([dev, b]) => { S.by[dev] = S.by[dev] ? maxBucket(S.by[dev], b) : maxBucket(emptyBucket(), b); });
+  const sum = sumBuckets(S.by);
+  // 復習の予定（s・due・last）は、最後に解いた日が新しい方を使う。同じ日なら復習の早い方
+  const items = {};
+  new Set(Object.keys(S.items).concat(Object.keys(d.items || {}), Object.keys(sum.items))).forEach((id) => {
+    const a = S.items[id], b = (d.items || {})[id];
+    let r = a && b ? (b.last > a.last || (b.last === a.last && b.due < a.due) ? b : a) : (a || b);
+    r = Object.assign({}, r || {}); const s = sum.items[id];
+    if (s) { r.n = s[0]; r.c = s[1]; }
+    if (r.n) items[id] = r;
+  });
+  S.items = items; S.log = sum.log; S.tags = sum.tags;
+  Object.entries(d.seen || {}).forEach(([t, day]) => { if (!S.seen[t] || day < S.seen[t]) S.seen[t] = day; });
+  const union = (a, b, max) => { const seen = new Set(); return (a || []).concat(b || []).filter((x) => { const k = JSON.stringify(x); if (seen.has(k)) return false; seen.add(k); return true; })
+    .map((x, i) => [x, i]).sort((p, q) => (p[0].date < q[0].date ? -1 : p[0].date > q[0].date ? 1 : p[1] - q[1])).map((p) => p[0]).slice(-max); };
+  const lastDate = (m) => (m && m.length ? m[m.length - 1].date : '');
+  if (d.mockLog && lastDate(d.mocks) > lastDate(S.mocks)) S.mockLog = d.mockLog;
+  S.timed = union(S.timed, d.timed, 50); S.mocks = union(S.mocks, d.mocks, 30);
+  let note = '';
+  if (d.mock && d.mock.ids && (!S.mock || d.mock.sec > S.mock.sec)) { note = S.mock ? '途中の本番形式は、進んでいる方（読み込んだファイル）を残しました。' : '読み込んだファイルの途中の本番形式を「続きから」で解けます。'; S.mock = d.mock; mockSheet = false; }
+  const after = Object.values(S.log).reduce((n, L) => n + L.n, 0);
+  return '記録をまとめました。解いた問題（のべ）：' + before + '問 → ' + after + '問。' + note;
 }
 
 /* 間隔反復：間違えた問題は 翌日→3日後→7日後（間違えた日から数えて）に戻る。正解した問題は間隔を広げる */
@@ -98,6 +183,8 @@ function record(id, ok, part, tag) {
   L.n++; if (ok) L.c++;
   const pp = L.p[part] || (L.p[part] = [0, 0]); pp[0]++; if (ok) pp[1]++;
   if (tag) { const g = S.tags[tag] || (S.tags[tag] = [0, 0]); g[0]++; if (ok) g[1]++; }
+  const B = myBucket(); const k = ok ? 1 : 0; // この端末の欄にも足す
+  bump(B.items, id, 1, k); bumpLog(B.log, t, { n: 1, c: k, p: { [part]: [1, k] } }); if (tag) bump(B.tags, tag, 1, k);
   saveState();
 }
 const isDue = (id) => { const r = S.items[id]; return !!(r && r.due && r.due <= today()); };
@@ -769,7 +856,8 @@ function renderStats() {
     '<h2>苦手な文法の項目トップ5</h2><div class="card">' + weakRows + '</div>' +
     '<h2>パート別（累計 ' + N + '問・' + pct(C, N) + '）</h2><div class="card">' + partRows + '</div>' + mockHistoryHtml() +
     '<h2>記録の保存</h2><div class="card"><p class="muted small">記録はこのブラウザの中だけにあります。機種変更やブラウザのデータ削除に備えて、ときどき書き出してください。</p>' +
-    '<div class="row"><button class="btn" id="exp">書き出し（JSON）</button><label class="btn sub">読み込み<input type="file" id="imp" accept="application/json,.json" hidden></label></div>' +
+    '<p class="muted small">iPad とスマホなど2台で使うとき：片方で書き出したファイルを、もう片方で「まとめる」で読み込むと、両方の記録が合わさります（何度まとめても二重には数えません）。もう片方もそろえるには、まとめた方で書き出して、もう片方でも「まとめる」。</p>' +
+    '<div class="row"><button class="btn" id="exp">書き出し（JSON）</button><label class="btn sub">まとめる<input type="file" id="mrg" accept="application/json,.json" hidden></label><label class="btn sub">置き換え<input type="file" id="imp" accept="application/json,.json" hidden></label></div>' +
     '<div class="row" style="margin-top:8px"><a class="btn sub" href="#glossary">用語集</a><button class="btn sub" id="reset">記録を消す</button></div></div>' +
     '<p class="muted small">問題数：Part 5 ' + DB.p5.length + '問／長文 ' + DB.sets.length + 'セット（' + DB.sets.reduce((s, x) => s + x.qs.length, 0) + '問）／リスニング ' + (DB.p2.length + DB.p3.reduce((s, x) => s + x.qs.length, 0)) + '問／アプリの版：v' + APP_VERSION + '</p>');
   document.querySelectorAll('[data-tag]').forEach((b) => b.onclick = () => {
@@ -779,27 +867,38 @@ function renderStats() {
   });
   $('#exp').onclick = exportJSON;
   $('#imp').onchange = importJSON;
-  $('#reset').onclick = () => { if (confirm('このブラウザの記録をすべて消します。先に書き出しをしましたか？')) { S = blankState(); saveState(); renderStats(); } };
+  $('#mrg').onchange = (e) => readJSON(e, (d) => {
+    if (!confirm('読み込んだ記録を、今の記録にまとめますか？（今の記録は消えません）')) return;
+    const msg = mergeState(d); saveState(); alert(msg); renderStats();
+  });
+  $('#reset').onclick = () => { if (confirm('このブラウザの記録をすべて消します。先に書き出しをしましたか？')) { S = blankState(); newDev(); ensureBy(); saveState(); renderStats(); } };
 }
 function exportJSON() {
   const blob = new Blob([JSON.stringify(Object.assign({ app: 'toeic-drill', exported: new Date().toISOString() }, S), null, 1)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'toeic-drill-' + today() + '.json';
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
-function importJSON(e) {
+function readJSON(e, done) {
   const f = e.target.files[0]; if (!f) return;
+  e.target.value = ''; // 同じファイルをもう一度選べるように
   const r = new FileReader();
   r.onload = () => {
     try {
       const d = JSON.parse(r.result);
       if (!d || typeof d.items !== 'object' || typeof d.log !== 'object') throw new Error('形式が違います');
-      if (!confirm('読み込んだ記録で、今の記録を置き換えますか？')) return;
       delete d.app; delete d.exported;
-      S = Object.assign(blankState(), d); S.settings = Object.assign(blankState().settings, d.settings || {});
-      saveState(); alert('読み込みました。'); renderStats();
+      done(d);
     } catch (err) { alert('読み込めませんでした：' + err.message); }
   };
   r.readAsText(f);
+}
+function importJSON(e) {
+  readJSON(e, (d) => {
+    if (!confirm('読み込んだ記録で、今の記録を置き換えますか？（2台の記録を合わせたいときは「まとめる」）')) return;
+    S = Object.assign(blankState(), d); S.settings = Object.assign(blankState().settings, d.settings || {});
+    newDev(); ensureBy(); // 置き換えたあとは新しい端末として数える（古い写しと混ざらないように）
+    saveState(); alert('読み込みました。'); renderStats();
+  });
 }
 function renderGlossary() {
   const rows = Object.keys(GLOSS).map((t) => '<dt>' + esc(t) + (S.seen[t] ? '' : ' <span class="tag">未出</span>') + '</dt><dd>' + esc(GLOSS[t][0]) + '<br><span class="muted">たとえ：' + esc(GLOSS[t][1]) + '</span></dd>').join('');
