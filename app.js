@@ -1,7 +1,7 @@
 'use strict';
 /* TOEIC Drill — 文法・読解・リスニングの「解く練習」アプリ（ビルド不要の静的アプリ）。リーディングは本番形式の通し（75分）も解ける */
 
-const APP_VERSION = 6; // sw.js の VERSION（toeic-drill-v6）と同じ数字にする。tools/check.py で点検
+const APP_VERSION = 7; // sw.js の VERSION（toeic-drill-v7）と同じ数字にする。tools/check.py で点検
 const EXAM_DATE = '2026-12-19';
 const STORE_KEY = 'toeicDrill.v1';
 const CAT = { pos: '品詞', tense: '時制・態', prep: '前置詞', conj: '接続詞', rel: '関係詞', usage: '語法' };
@@ -525,7 +525,7 @@ function renderP5(q) {
     record(q.id, ok, 'p5', q.tag);
     SES.log.push({ id: q.id, ok, chosen: i >= 0 ? opts[i] : '', timeout: !!timeout });
     markOpts($('#view'), opts, i, q.ans, false);
-    $('#fb').innerHTML = '<div class="card">' + verdictHtml(ok, q.ans, timeout ? '時間切れ' : SES.timed ? sec + '秒' : '') + renderEx(q.ex) + '</div><button class="btn wide" id="next">次へ</button>';
+    $('#fb').innerHTML = '<div class="card">' + verdictHtml(ok, q.ans, timeout ? '時間切れ' : SES.timed ? sec + '秒' : '') + renderEx(q.ex) + (q.ja ? jaHtml(['訳：' + q.ja]) : '') + '</div><button class="btn wide" id="next">次へ</button>';
     saveState();
     $('#next').onclick = nextUnit;
   };
