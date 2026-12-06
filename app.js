@@ -1,7 +1,7 @@
 'use strict';
 /* TOEIC Drill — 文法・読解・リスニングの「解く練習」アプリ（ビルド不要の静的アプリ）。リーディングは本番形式の通し（75分）も解ける */
 
-const APP_VERSION = 8; // sw.js の VERSION（toeic-drill-v8）と同じ数字にする。tools/check.py で点検
+const APP_VERSION = 9; // sw.js の VERSION（toeic-drill-v9）と同じ数字にする。tools/check.py で点検
 const EXAM_DATE = '2026-12-19';
 const STORE_KEY = 'toeicDrill.v1';
 const CAT = { pos: '品詞', tense: '時制・態', prep: '前置詞', conj: '接続詞', rel: '関係詞', usage: '語法' };
@@ -558,7 +558,7 @@ function renderSet(set) {
 function renderP3(set) {
   const script = () => set.lines.map((l) => l[0] + ': ' + l[1]).join('\n');
   const showText = !hasVoice() || S.settings.showText;
-  const playParts = () => { const spk = {}; let k = 0; return set.lines.map((l) => { if (!(l[0] in spk)) spk[l[0]] = k++; return { text: l[1], v: spk[l[0]], pause: 350 }; }); };
+  const playParts = () => { const spk = {}; let k = 0; return set.lines.map((l) => { if (!(l[0] in spk)) spk[l[0]] = k++; return { text: l[1], v: spk[l[0]], pause: 800 }; }); }; // セリフの後 0.8秒（話者の交代が聞き取れる間）
   renderQuestionSet(set, (marks, done) => {
     let s = esc(script()); byLength(marks).forEach((ev) => { const e = esc(ev); s = s.replace(e, '<mark>' + e + '</mark>'); });
     return '<div class="card">' + (hasVoice() ? '<button class="btn play" id="play">▶ 会話を再生</button> ' : '<p class="muted">英語の声が無いため、会話を文字で表示しています。</p>') +
