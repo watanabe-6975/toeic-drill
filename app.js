@@ -1,7 +1,7 @@
 'use strict';
 /* TOEIC Drill — 文法・読解・リスニングの「解く練習」アプリ（ビルド不要の静的アプリ）。リーディングは本番形式の通し（75分）も解ける */
 
-const APP_VERSION = 7; // sw.js の VERSION（toeic-drill-v7）と同じ数字にする。tools/check.py で点検
+const APP_VERSION = 8; // sw.js の VERSION（toeic-drill-v8）と同じ数字にする。tools/check.py で点検
 const EXAM_DATE = '2026-12-19';
 const STORE_KEY = 'toeicDrill.v1';
 const CAT = { pos: '品詞', tense: '時制・態', prep: '前置詞', conj: '接続詞', rel: '関係詞', usage: '語法' };
@@ -616,7 +616,8 @@ function renderQuestionSet(set, bodyFn, label, part, hl, afterRender) {
 function renderP2(q) {
   const opts = shuffle(q.o);
   const voice = hasVoice(); const showText = !voice || S.settings.showText;
-  const parts = () => [{ text: q.s, v: 0, pause: 700 }].concat(opts.map((o, i) => ({ text: LETTERS[i] + '. ' + o, v: 1, pause: 500 })));
+  // 本番に近い間：問いかけの後 1.5秒、記号（A など）と選択肢の間 0.4秒、各選択肢の後 1.3秒
+  const parts = () => [{ text: q.s, v: 0, pause: 1500 }].concat(opts.flatMap((o, i) => [{ text: LETTERS[i] + '.', v: 1, pause: 400 }, { text: o, v: 1, pause: 1300 }]));
   view(progHtml('Part 2・応答') +
     '<div class="card">' + (voice ? '<button class="btn play" id="play">▶ 再生</button>' : '<p class="muted">英語の声が無いため文字で表示しています。</p>') +
     (showText ? '<p class="stem" style="margin-top:8px">' + esc(q.s) + '</p>' : '<p class="muted small">問いかけと (A)(B)(C) が読み上げられます。</p>') + '</div>' +
