@@ -1,7 +1,7 @@
 'use strict';
 /* TOEIC Drill — 文法・読解・リスニングの「解く練習」アプリ（ビルド不要の静的アプリ）。リーディングは本番形式の通し（75分）も解ける */
 
-const APP_VERSION = 9; // sw.js の VERSION（toeic-drill-v9）と同じ数字にする。tools/check.py で点検
+const APP_VERSION = 10; // sw.js の VERSION（toeic-drill-v10）と同じ数字にする。tools/check.py で点検
 const EXAM_DATE = '2026-12-19';
 const STORE_KEY = 'toeicDrill.v1';
 const CAT = { pos: '品詞', tense: '時制・態', prep: '前置詞', conj: '接続詞', rel: '関係詞', usage: '語法' };
@@ -459,7 +459,8 @@ function answerLines(q, e) {
 }
 function jaHtml(lines) { return '<div class="ja">' + lines.filter(Boolean).map((t) => '<p>' + esc(t) + '</p>').join('') + '</div>'; }
 function reviewItemHtml(e, label, body) {
-  return '<details class="rv"><summary><span class="mk ' + (e.ok ? 'ok' : 'ng') + '">' + (e.ok ? '○' : '×') + '</span><span class="rv-q">' + label + '</span></summary><div class="rv-body">' + body + '</div></details>';
+  return '<details class="rv item' + (e.flag ? ' flagged' : '') + '"><summary><span class="mk ' + (e.ok ? 'ok' : 'ng') + '">' + (e.ok ? '○' : '×') + '</span><span class="rv-q">' + label + '</span>' +
+    (e.flag ? '<span class="rv-flag" title="見直しの印">★</span>' : '') + '</summary><div class="rv-body">' + body + '</div></details>';
 }
 function reviewListHtml(log) {
   const out = []; const groups = {};
@@ -796,7 +797,8 @@ function finishMock(timeUp) {
     parts[part][0]++; if (ok) { parts[part][1]++; c++; }
     if (chosen == null) blank++; // 未回答は記録しない（まだ解いていない問題として、次の本番形式でまた出る）
     else record(id, ok, q.kind === 'p5' ? 'p5' : 'rd', q.tag);
-    log.push({ id, ok, chosen: chosen == null ? '' : chosen });
+    const e = { id, ok, chosen: chosen == null ? '' : chosen }; if (M.flag[id]) e.flag = 1; // 解いている最中に付けた見直しの印
+    log.push(e);
   });
   const partSec = {}; Object.keys(parts).forEach((k) => { partSec[k] = Math.round(M.partSec[k] || 0); });
   S.mocks = (S.mocks || []).concat([{ date: today(), n: M.ids.length, c, parts, sec: Math.round(M.sec), partSec, blank, timeUp: !!timeUp }]).slice(-30);
@@ -820,8 +822,18 @@ function renderMockResult() {
     (p5avg ? '<p class="small muted">Part 5 は1問あたり平均 ' + p5avg + '秒（目安 20秒）。時間はその問題を開いていた長さで数えています。</p>' : '') +
     '<p class="small muted">答えた問題は、ふだんの練習と同じく、間違えたものが翌日から復習に戻ってきます。未回答の問題は記録していません。</p></div>' +
     mockHistoryHtml() +
-    (S.mockLog ? '<h2>解いた問題（タップで答えと訳）</h2>' + reviewListHtml(S.mockLog) : '') +
+    mockReviewHtml() +
     '<a class="btn wide" href="#reading">もどる</a>');
+  const fb = $('#onlyFlag');
+  if (fb) fb.onclick = () => { const on = $('#mockrv').classList.toggle('only-flag'); fb.textContent = on ? 'すべての問題を表示' : '★ の問題だけ表示'; };
+}
+function mockReviewHtml() {
+  if (!S.mockLog) return '';
+  const fl = S.mockLog.filter((e) => e.flag); const fc = fl.filter((e) => e.ok).length;
+  const head = fl.length
+    ? '<div class="card"><p>★ 見直しの印を付けた問題：' + fl.length + '問（正解 ' + fc + '問・' + pct(fc, fl.length) + '）</p><button class="btn sub" id="onlyFlag">★ の問題だけ表示</button></div>'
+    : '';
+  return '<h2>解いた問題（タップで答えと訳）</h2>' + head + '<div id="mockrv">' + reviewListHtml(S.mockLog) + '</div>';
 }
 function mockHistoryHtml() {
   const h = (S.mocks || []).slice(-5).reverse(); if (!h.length) return '';

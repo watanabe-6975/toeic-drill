@@ -177,6 +177,9 @@ details.rv .mk.ng { color: var(--ng); }
 .ja { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--bg); font-size: 14px; }
 .ja p { margin: 2px 0; }
 details.rv .rv-q { flex: 1; min-width: 0; }
+details.rv .rv-flag { flex: 0 0 auto; color: #c58a00; }
+.only-flag details.rv.item:not(.flagged) { display: none; }
+.only-flag .rv-card:not(:has(details.flagged)) { display: none; }
 /* 本番形式（リーディング通し） */
 .mockbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
 .mtime { font-size: 18px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
