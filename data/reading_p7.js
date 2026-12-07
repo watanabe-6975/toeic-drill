@@ -116,7 +116,7 @@ window.READING = (window.READING || []).concat([
    "What is the purpose of the notice?",
    [
     "To announce a temporary closure of some elevators",
-    "To introduce new building security rules",
+    "To introduce new security rules for everyone in the building",
     "To inform tenants about a rent increase",
     "To advertise office space for rent"
    ],
@@ -162,7 +162,7 @@ window.READING = (window.READING || []).concat([
    [
     "They are no longer the newest designs.",
     "They have been used before.",
-    "They are available only online.",
+    "They are available only through the online store.",
     "They come already assembled."
    ],
    "All items are brand-new, but they are last year's models",
@@ -235,7 +235,7 @@ window.READING = (window.READING || []).concat([
    [
     "Customers there have bought its products online.",
     "Tea is cheaper to produce in Asia.",
-    "Its UK sales have been decreasing.",
+    "Its sales in the UK have been decreasing for several years.",
     "A Japanese company offered to buy it."
    ],
    "Customers in Asia have shown strong interest in our products through our online store",
@@ -284,7 +284,7 @@ window.READING = (window.READING || []).concat([
    [
     "Her company was charged for too many phone lines.",
     "Her company's phone lines are not working.",
-    "An invoice was sent to the wrong address.",
+    "An invoice was sent to the wrong address last month.",
     "A payment was made twice."
    ],
    "We were charged for 25 phone lines, but we reduced our service to 20 lines",
@@ -308,7 +308,7 @@ window.READING = (window.READING || []).concat([
    [
     "It included an incorrect charge.",
     "It has not been paid yet.",
-    "It was sent by e-mail.",
+    "It was sent to the company by e-mail.",
     "It was for 20 phone lines."
    ],
    "which we paid before noticing the error",
@@ -345,7 +345,7 @@ window.READING = (window.READING || []).concat([
    [
     "Invitations to special previews",
     "Free parking",
-    "Guest passes",
+    "Guest passes for friends and family",
     "A free tote bag"
    ],
    "invitations to members-only exhibition previews",
@@ -496,7 +496,7 @@ window.READING = (window.READING || []).concat([
    [
     "Employees and their relatives",
     "Only managers",
-    "Residents of Riverside",
+    "Residents of the Riverside area",
     "Engineering students"
    ],
    "Employees and their family members are welcome to join.",
@@ -507,7 +507,7 @@ window.READING = (window.READING || []).concat([
    "What are participants asked to bring?",
    [
     "Nothing; supplies will be provided",
-    "Their own gloves",
+    "Their own gloves and a reusable water bottle",
     "A packed lunch",
     "Trash bags"
    ],
@@ -630,7 +630,7 @@ window.READING = (window.READING || []).concat([
    [
     "Materials were difficult to obtain.",
     "The budget was increased.",
-    "The design was changed.",
+    "The design was changed after construction began.",
     "Workers went on strike."
    ],
    "was delayed by a shortage of building materials",

@@ -12,7 +12,7 @@ window.READING = (window.READING || []).concat([
   ["What is the purpose of the e-mail?", ["To book a space for an event", "To cancel a reservation", "To ask about job openings", "To complain about a service"], "I would like to reserve a room for a full-day sales training session on April 15.", "メールの最初で『4月15日の研修のために部屋を予約したい』と書いている。reserve a room を book a space と言い換えた選択肢が正解。キャンセルの話ではない（キャンセルの決まりはウェブページにあるだけ）。求人や苦情の話も出てこない。", "rd/目的"],
   ["Which room will Ms. Okafor most likely reserve?", ["The Cedar Room", "The Birch Room", "Maple Hall", "Conference Room B"], ["We expect 25 employees to attend.", "Our budget is limited, so we would prefer the least expensive room that fits our group.", "Cedar Room | 30 people | $350 | $600"], "2つの文書を照らし合わせる問題。メールでは参加者が25人で『人数が入るいちばん安い部屋がよい』と書いている。表を見ると、Birch Room は12人までで入らない。25人が入るのは Cedar Room（30人）と Maple Hall（80人）で、安いのは Cedar Room。Conference Room B はこの文書に出てこない。", "rd/照合"],
   ["How much will Brightline Media most likely pay for the room?", ["$540", "$600", "$315", "$350"], ["Date: March 3", "Cedar Room | 30 people | $350 | $600", "Bookings made at least 30 days in advance receive a 10 percent discount."], "部屋は Cedar Room、研修は1日なので基本料金は $600。メールは3月3日に送られ、研修は4月15日なので30日以上前の予約になり、10%引きになる。$600 の10%引きで $540。$600 は割引を忘れた額。$350 は半日の料金で、$315 はその10%引き。", "rd/照合"],
-  ["What is indicated about the training session?", ["Lunch can be provided for the participants.", "It will last half a day.", "It will be held outdoors.", "It is open to the public."], ["Catering is available for groups of 20 or more.", "We would also like lunch to be served at noon."], "ウェブページに『20人以上なら食事の手配ができる』とあり、研修は25人なので昼食を頼める。研修は full-day（1日）で、half a day ではない。屋外や一般公開の話は出てこない。", "rd/照合"],
+  ["What is indicated about the training session?", ["Lunch can be provided for the participants.", "It will last half a day.", "It will be held outdoors.", "It is open to members of the public as well as staff."], ["Catering is available for groups of 20 or more.", "We would also like lunch to be served at noon."], "ウェブページに『20人以上なら食事の手配ができる』とあり、研修は25人なので昼食を頼める。研修は full-day（1日）で、half a day ではない。屋外や一般公開の話は出てこない。", "rd/照合"],
   ["What does Ms. Okafor ask the conference center to send?", ["Directions to a parking area", "A list of presenters", "A refund for a previous booking", "Information about extra projectors"], "Could you also send me a map showing where visitors can park?", "メールの最後で『駐車できる場所の地図を送ってほしい』と頼んでいる。a map showing where visitors can park を Directions to a parking area と言い換えている。プロジェクターについては『あるか確認してほしい』と頼んだだけで、追加の情報を求めてはいない。発表者の一覧や返金の話はない。", "rd/詳細"]
  ],
  "ja": {
@@ -38,7 +38,7 @@ window.READING = (window.READING || []).concat([
   ["メール", "To: Lena Fischer\nFrom: Daniel Cho\nDate: May 6\nSubject: Wellness Week\n\nHi Lena,\n\nI'd like to sign up for the yoga class. I've never tried yoga before, so I hope that's not a problem. Should I bring my own mat, or will mats be provided?\n\nAlso, I'm very interested in the talk on stress, but I have a client meeting across town that afternoon until 4:30. Will a recording of the talk be available afterward?\n\nThanks,\nDaniel"]
  ],
  "qs": [
-  ["What is the purpose of the notice?", ["To describe a series of activities for employees", "To announce the opening of a new gym", "To ask staff to lead a class", "To explain a change to insurance plans"], "Hartwell Insurance: Wellness Week (May 12 to 16)", "告知は『健康週間』の月曜から金曜までの催しを一覧にしたもの。a series of activities（一連の催し）が正解。ジムの開業、講師の募集、保険プランの変更の話は出てこない。会社名に Insurance が入っているのにつられないこと。", "rd/目的"],
+  ["What is the purpose of the notice?", ["To describe a series of activities for employees", "To announce the opening of a new gym", "To ask staff to lead a class", "To explain a change to the company's health insurance plans"], "Hartwell Insurance: Wellness Week (May 12 to 16)", "告知は『健康週間』の月曜から金曜までの催しを一覧にしたもの。a series of activities（一連の催し）が正解。ジムの開業、講師の募集、保険プランの変更の話は出てこない。会社名に Insurance が入っているのにつられないこと。", "rd/目的"],
   ["According to the notice, what will happen if the weather is bad?", ["An activity will be held indoors.", "An event will be canceled.", "The awards will be given on Monday.", "The cafeteria will close early."], "If it rains, the yoga class will be moved to Conference Room B.", "『雨ならヨガは会議室Bに移る』とある。屋上から会議室へ移るので held indoors（屋内で行う）が正解。中止になるとは書かれていない。表彰は金曜、食堂の閉店の話はない。", "rd/詳細"],
   ["On what day does Mr. Cho have a client meeting?", ["Thursday", "Monday", "Wednesday", "Friday"], ["I'm very interested in the talk on stress, but I have a client meeting across town that afternoon until 4:30.", "Thursday: Talk on managing stress, auditorium, 4:00 to 5:00 P.M."], "照らし合わせる問題。メールでは『ストレスの講演の日の午後に顧客との会議がある』と書いている。告知を見ると、ストレスの講演は木曜日。メールに曜日は出てこないので、2つの文書を合わせて答える。", "rd/照合"],
   ["What does Mr. Cho ask about?", ["Whether equipment will be supplied", "Where the yoga class will be held", "How much the activities cost", "Who will give the talk"], "Should I bring my own mat, or will mats be provided?", "『マットは自分で持っていくのか、用意されるのか』と尋ねている。mats を equipment（用具）と言い換えている。場所と費用は告知に書いてあり、尋ねていない。講演者の名前も尋ねていない。", "rd/詳細"],
@@ -69,10 +69,10 @@ window.READING = (window.READING || []).concat([
  ],
  "qs": [
   ["What is NOT mentioned as a responsibility of the position?", ["Hiring new employees", "Meeting with clients", "Preparing budgets", "Managing a team"], "Responsibilities include meeting with clients, preparing budgets, and managing a team of six staff members.", "NOT問題は、書かれているものを1つずつ消していく。仕事内容は『顧客との打ち合わせ』『予算づくり』『6人のチームの管理』の3つ。新しい社員を採用する（Hiring new employees）は書かれていない。", "rd/NOT問題"],
-  ["How does Ms. Nair meet one of the requirements for the position?", ["She has more than three years of relevant experience.", "She has worked at a hotel in Madrid.", "She has managed a team of six people.", "She has a degree in communication."], ["At least three years of experience in event planning", "For the past five years, I have organized corporate conferences for Atlas Travel"], "照らし合わせる問題。広告の条件は『イベント企画の経験3年以上』。ナイルさんは『5年間、会議を企画してきた』ので条件を満たす。Madrid は育った場所で、ホテルで働いたとは書いていない。率いているのは4人のチームで、6人は求人のチームの人数。学位の話はない。", "rd/照合"],
-  ["What is indicated about Ms. Nair?", ["She currently supervises other employees.", "She works for a hotel group.", "She now lives in Madrid.", "She applied after the deadline."], "where I currently lead a team of four", "『今、4人のチームを率いている』とあるので、ほかの社員を監督している。勤め先は旅行会社の Atlas Travel で、ホテルではない。Madrid は育った場所。応募は6月14日で、締め切りの6月20日より前。", "rd/詳細"],
+  ["How does Ms. Nair meet one of the requirements for the position?", ["She has more than three years of relevant experience.", "She has worked at a hotel in Madrid.", "She has managed a team of six people.", "She has a university degree in communication and marketing."], ["At least three years of experience in event planning", "For the past five years, I have organized corporate conferences for Atlas Travel"], "照らし合わせる問題。広告の条件は『イベント企画の経験3年以上』。ナイルさんは『5年間、会議を企画してきた』ので条件を満たす。Madrid は育った場所で、ホテルで働いたとは書いていない。率いているのは4人のチームで、6人は求人のチームの人数。学位の話はない。", "rd/照合"],
+  ["What is indicated about Ms. Nair?", ["She currently supervises other employees.", "She works for a hotel group.", "She now lives in Madrid.", "She applied for the position after the deadline."], "where I currently lead a team of four", "『今、4人のチームを率いている』とあるので、ほかの社員を監督している。勤め先は旅行会社の Atlas Travel で、ホテルではない。Madrid は育った場所。応募は6月14日で、締め切りの6月20日より前。", "rd/詳細"],
   ["What is suggested about Ms. Nair's Spanish skills?", ["They will be checked during her interview.", "She learned Spanish at Atlas Travel.", "They are required for the position.", "She plans to take a Spanish course."], ["I grew up in Madrid, so I speak Spanish fluently.", "part of it will be conducted in Spanish"], "照らし合わせる問題。ナイルさんは『スペイン語を流暢に話せる』と書き、面接の案内には『面接の一部はスペイン語で行う』とある。つまり面接でスペイン語の力が確かめられる。広告ではスペイン語は a plus（あれば有利）で、required（必須）ではない。この言い換えのひっかけに注意。", "rd/照合"],
-  ["What is Ms. Nair asked to do?", ["Confirm that she can attend at a certain time", "Send a copy of her résumé again", "Meet Ms. Diaz on June 27", "Call the hotel by June 20"], "Please reply by June 27 to confirm that this time works for you.", "面接の案内の最後で『6月27日までに、この時間で大丈夫か返信してほしい』と頼んでいる。履歴書の再送は頼まれていない。ディアスさんと会うのは7月2日の面接で、6月27日は返信の締め切り。6月20日は応募の締め切り。", "rd/詳細"]
+  ["What is Ms. Nair asked to do?", ["Confirm that she can attend at a certain time", "Send another copy of her résumé and her references", "Meet Ms. Diaz on June 27", "Call the hotel by June 20"], "Please reply by June 27 to confirm that this time works for you.", "面接の案内の最後で『6月27日までに、この時間で大丈夫か返信してほしい』と頼んでいる。履歴書の再送は頼まれていない。ディアスさんと会うのは7月2日の面接で、6月27日は返信の締め切り。6月20日は応募の締め切り。", "rd/詳細"]
  ],
  "ja": {
   "docs": [
@@ -100,10 +100,10 @@ window.READING = (window.READING || []).concat([
  ],
  "qs": [
   ["Why was Mr. Lee not charged for shipping?", ["His order was over a certain amount.", "He picked up the items himself.", "He used a discount code.", "His first order was delayed."], ["Orders over $200 qualify for free standard shipping.", "Total | | $246.00"], "注文確認の最後に『200ドルを超える注文は通常配送が無料』とあり、合計は246ドル。だから送料が0ドルになっている。自分で受け取った、割引コードを使った、という話はない。2回目の配送が無料なのは在庫切れのためで、最初の送料が無料の理由ではない。", "rd/詳細"],
-  ["What is indicated about the desk organizers?", ["They were not available when the order shipped.", "They were damaged during delivery.", "They cost more than the printer paper.", "They were removed from the order."], "Unfortunately, the desk organizers are currently out of stock.", "発送のお知らせに『デスク整理用品は今、在庫切れ』とある。not available と言い換えた選択肢が正解。壊れたとは書いていない。値段は36ドルで、紙の120ドルより安い。注文から外されたのではなく、あとで別に送られる。", "rd/詳細"],
+  ["What is indicated about the desk organizers?", ["They were not available when the order shipped.", "They were damaged during delivery.", "They cost more than the printer paper in the order.", "They were removed from the order."], "Unfortunately, the desk organizers are currently out of stock.", "発送のお知らせに『デスク整理用品は今、在庫切れ』とある。not available と言い換えた選択肢が正解。壊れたとは書いていない。値段は36ドルで、紙の120ドルより安い。注文から外されたのではなく、あとで別に送られる。", "rd/詳細"],
   ["When did Mr. Lee most likely receive the first package?", ["On October 12", "On October 5", "On October 13", "On October 20"], ["should arrive by October 12", "Date: October 13", "I received a box from you yesterday."], "照らし合わせる問題。リーさんのメールは10月13日付けで『昨日、箱を受け取った』と書いているので、受け取ったのは10月12日。発送のお知らせの『10月12日までに届く』とも合う。10月5日は発送の日、10月20日は整理用品が倉庫に届く見込みの日。", "rd/照合"],
   ["How many ink cartridges are missing from Mr. Lee's order?", ["Two", "Four", "Six", "Ten"], ["Black ink cartridges | 6 | $90.00", "it contained only four ink cartridges instead of the number I ordered"], "照らし合わせる問題。注文確認ではインクを6個注文している。リーさんのメールでは4個しか入っていなかったので、足りないのは2個。Four は届いた数、Six は注文した数。Ten は紙の1箱の中のパック数で、関係ない。", "rd/照合"],
-  ["What does Mr. Lee request?", ["That the missing items be shipped with the desk organizers", "That his whole order be canceled", "That the printer paper be replaced", "That he receive a discount on his next order"], ["They will be sent separately as soon as they arrive at our warehouse", "please send the missing cartridges together with the rest of my order"], "照らし合わせる問題。リーさんは『足りないインクを、残りの注文と一緒に送ってほしい』と頼んでいる。残りの注文とは、発送のお知らせで『あとで別に送る』とされたデスク整理用品のこと。紙は全部届いていて、取り替えは頼んでいない。返金は遅れる場合の代わりの案で、次回の割引ではない。", "rd/照合"]
+  ["What does Mr. Lee request?", ["That the missing items be shipped with the desk organizers", "That his whole order be canceled", "That the printer paper be replaced", "That he receive a discount on his next order to make up for the delay"], ["They will be sent separately as soon as they arrive at our warehouse", "please send the missing cartridges together with the rest of my order"], "照らし合わせる問題。リーさんは『足りないインクを、残りの注文と一緒に送ってほしい』と頼んでいる。残りの注文とは、発送のお知らせで『あとで別に送る』とされたデスク整理用品のこと。紙は全部届いていて、取り替えは頼んでいない。返金は遅れる場合の代わりの案で、次回の割引ではない。", "rd/照合"]
  ],
  "ja": {
   "docs": [
@@ -225,7 +225,7 @@ window.READING = (window.READING || []).concat([
     "He made an arrangement that the bill does not reflect.",
     "He prepared Ms. Shah's bill.",
     "He works for the conference organizers.",
-    "He drove Ms. Shah from the airport."
+    "He drove Ms. Shah from the airport to the hotel on her first day."
    ],
    [
     "told me that I could check out at 1:00 P.M. at no extra cost",
@@ -307,7 +307,7 @@ window.READING = (window.READING || []).concat([
    "According to Ms. Brennan, why might a filter need to be replaced early?",
    [
     "A household uses more water than average.",
-    "It is stored in a warm place.",
+    "It is stored in a warm place for a long time.",
     "It is attached incorrectly.",
     "It is washed with soap."
    ],
@@ -453,7 +453,7 @@ window.READING = (window.READING || []).concat([
    [
     "It was submitted three days before the deadline.",
     "It was submitted after March 15.",
-    "It requested the largest possible grant.",
+    "It requested the largest grant that the program offers.",
     "It was rejected at first."
    ],
    [
@@ -678,7 +678,7 @@ window.READING = (window.READING || []).concat([
     "He contacted Ms. Quinn before the registration deadline.",
     "He works at the Lakeside branch.",
     "He has already used ClientBase.",
-    "He will lead a training session."
+    "He will lead one of the training sessions for his branch's new staff."
    ],
    [
     "Please register for a session through the company intranet by January 20.",
@@ -692,7 +692,7 @@ window.READING = (window.READING || []).concat([
    [
     "Whether training materials will be available later",
     "How long each session lasts",
-    "Where Training Room A is located",
+    "Where Training Room A is located and how to get there",
     "Who will teach the sessions"
    ],
    "will the training materials be available to review afterward?",

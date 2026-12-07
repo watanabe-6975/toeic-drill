@@ -1,7 +1,7 @@
 'use strict';
 /* TOEIC Drill — 文法・読解・リスニングの「解く練習」アプリ（ビルド不要の静的アプリ）。リーディングは本番形式の通し（75分）も解ける */
 
-const APP_VERSION = 10; // sw.js の VERSION（toeic-drill-v10）と同じ数字にする。tools/check.py で点検
+const APP_VERSION = 11; // sw.js の VERSION（toeic-drill-v11）と同じ数字にする。tools/check.py で点検
 const EXAM_DATE = '2026-12-19';
 const STORE_KEY = 'toeicDrill.v1';
 const CAT = { pos: '品詞', tense: '時制・態', prep: '前置詞', conj: '接続詞', rel: '関係詞', usage: '語法' };
@@ -766,7 +766,12 @@ function renderMock() {
   document.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => go(+b.dataset.go));
   $('#mprev').onclick = () => go(M.cur - 1);
   $('#mnext').onclick = () => { if (last) { mockSheet = true; renderMockSheet(); } else go(M.cur + 1); };
-  $('#mflag').onclick = () => { if (M.flag[id]) delete M.flag[id]; else M.flag[id] = 1; saveState(); renderMock(); };
+  $('#mflag').onclick = () => { // 描き直さずにその場で切り替える（描き直すと画面が一番上に戻るため）
+    if (M.flag[id]) delete M.flag[id]; else M.flag[id] = 1;
+    $('#mflag').textContent = M.flag[id] ? '★ 見直し' : '☆ 見直し';
+    const tab = $('#view').querySelector('.qtab.on'); if (tab) tab.textContent = mockNo(M.cur) + (M.flag[id] ? ' ★' : '');
+    saveState();
+  };
   $('#msheet').onclick = () => { mockSheet = true; renderMockSheet(); };
   startMockTimer();
 }

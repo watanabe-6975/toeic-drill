@@ -144,7 +144,7 @@ window.READING = (window.READING || []).concat([
    "What is mentioned as a reason for preferring a hybrid schedule?",
    [
     "Less time spent traveling to work",
-    "Higher salaries",
+    "Higher salaries for employees who work remotely",
     "Quieter offices",
     "Fewer meetings"
    ],
@@ -251,7 +251,7 @@ window.READING = (window.READING || []).concat([
    [
     "He is currently busy with another project.",
     "He has led many workshops before.",
-    "He joined the company recently.",
+    "He joined the company only a few months ago.",
     "He will be on vacation in May."
    ],
    "I know you're busy with the product launch this month",
@@ -357,7 +357,7 @@ window.READING = (window.READING || []).concat([
    [
     "A missing receipt for a small amount is not a serious problem.",
     "Ms. Cole does not need to submit the report.",
-    "He will pay for the taxi himself.",
+    "He will cover the taxi fare himself rather than filing a claim.",
     "The trip to Denver was canceled."
    ],
    "I lost one of them, though. It was about $20.",
@@ -1121,7 +1121,7 @@ window.READING = (window.READING || []).concat([
    "Why was the letter sent to Ms. Romero?",
    [
     "To remind her that her card needs to be renewed",
-    "To ask her to return an overdue book",
+    "To ask her to return an overdue book to the library",
     "To announce the opening of a new branch",
     "To thank her for a donation"
    ],
@@ -1211,7 +1211,7 @@ window.READING = (window.READING || []).concat([
    [
     "A customer received fewer items than expected.",
     "A delivery truck broke down.",
-    "Some paper cups were damaged.",
+    "Some paper cups were damaged on the way to the café.",
     "A café canceled its order."
    ],
    "They say they received 20 boxes of paper cups instead of 30.",
@@ -1223,7 +1223,7 @@ window.READING = (window.READING || []).concat([
    [
     "She expected the full order to have been delivered.",
     "She does not know Hillcrest Café.",
-    "She thinks the café ordered too many cups.",
+    "She thinks the café ordered too many cups this month.",
     "She has not finished the inventory count."
    ],
    "Our records show that 30 were loaded onto the truck this morning.",
