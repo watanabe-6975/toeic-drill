@@ -1231,5 +1231,82 @@ window.READING = (window.READING || []).concat([
    ]
   ]
  }
+},
+{
+ "type": "p6",
+ "genre": "メール",
+ "title": "オフィスビルのリサイクル",
+ "text": "To: All Tenants, Carver Office Tower\nFrom: Building Management\nDate: January 8\nSubject: New recycling program\n\nBeginning on February 1, Carver Office Tower will introduce a new recycling program for all tenants. Each floor will be (1) ______ with three separate bins: one for paper, one for plastic and cans, and one for general waste. (2) ______. Cleaning staff will empty the bins every evening after 6 P.M.\n\nTo help everyone get used to the new system, we will hold short information sessions in the lobby on January 22 and 23. (3) ______, posters explaining which items belong in each bin will be placed near every elevator.\n\nThank you for (4) ______ part in our effort to reduce the amount of waste the building sends to landfills.",
+ "qs": [
+  [
+   "(1)",
+   [
+    "provided",
+    "provide",
+    "providing",
+    "provision"
+   ],
+   "Each floor will be (1) ______ with three separate bins",
+   "主語 Each floor（各階）は箱を『与えられる』側なので、will be + 【過去分詞】の【受動態】 provided が正解（be provided with ~：〜が備え付けられる）。provide は【原形】で、will be の後ろに置けない。providing は【現在分詞】で『各階が何かを与えている』ことになり意味が合わない。provision は【名詞】（供給）。",
+   "tense/受動態"
+  ],
+  [
+   "(2)",
+   [
+    "Please make sure that food waste is not placed in the paper bin.",
+    "The parking garage in the building will be repainted next month.",
+    "Our newest tenants include two law firms and a design studio.",
+    "The elevators will be inspected by a technician on February 1."
+   ],
+   "one for paper, one for plastic and cans, and one for general waste",
+   "直前で『紙・プラスチックと缶・一般ごみの3つの箱』を説明し、直後で『清掃係が毎晩箱を空にする』と続く。箱の使い方の注意『紙の箱に生ごみを入れないで』が流れに合う。駐車場の塗り直し、新しい入居者、エレベーターの点検は、リサイクルの説明から外れる（2月1日という日付に引っかけない）。",
+   "rd/文挿入"
+  ],
+  [
+   "(3)",
+   [
+    "In addition",
+    "Instead",
+    "Otherwise",
+    "Nevertheless"
+   ],
+   "we will hold short information sessions in the lobby on January 22 and 23",
+   "前の文『説明会を開く』に、後ろの文『各エレベーターの近くにポスターも貼る』を付け足している。追加の【接続副詞】 In addition が合う。Instead（その代わりに）だと説明会をやめることになる。Otherwise（そうでなければ）、Nevertheless（それにもかかわらず）はつながりが合わない。",
+   "conj/接続副詞"
+  ],
+  [
+   "(4)",
+   [
+    "taking",
+    "take",
+    "taken",
+    "to take"
+   ],
+   "Thank you for (4) ______ part in our effort",
+   "【前置詞】 for の後ろは名詞のはたらきをする形なので、【動名詞】 taking（take part in ~：〜に参加する）。take は【原形】、taken は【過去分詞】で、前置詞の後ろに置けない。to take は【不定詞】で、for の後ろには来ない。",
+   "tense/準動詞"
+  ]
+ ],
+ "ja": {
+  "text": "宛先：カーバー・オフィスタワーの全入居者\n差出人：ビル管理事務所\n日付：1月8日\n件名：新しいリサイクルの取り組み\n\n2月1日から、カーバー・オフィスタワーでは、すべての入居者を対象に新しいリサイクルの取り組みを始めます。各階に、紙用、プラスチック・缶用、一般ごみ用の3つの箱を置きます。紙の箱に生ごみを入れないようにしてください。清掃係が毎晩午後6時以降に箱を空にします。\n\n新しい方法に慣れていただくため、1月22日と23日にロビーで短い説明会を開きます。さらに、どの物をどの箱に入れるかを説明したポスターを、各エレベーターの近くに貼ります。\n\nこのビルが埋め立て地に送るごみを減らす取り組みにご参加いただき、ありがとうございます。",
+  "qs": [
+   [
+    "(1) に入るもの",
+    "provided（備え付けられる）"
+   ],
+   [
+    "(2) に入る文",
+    "紙の箱に生ごみを入れないようにしてください。"
+   ],
+   [
+    "(3) に入るもの",
+    "In addition（さらに）"
+   ],
+   [
+    "(4) に入るもの",
+    "taking（参加すること）"
+   ]
+  ]
+ }
 }
 ]);

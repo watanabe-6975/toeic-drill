@@ -113,7 +113,7 @@ h2 { font-size: 16px; margin: 20px 0 8px; color: var(--muted); font-weight: 600;
 .passage .doc-h { font-weight: 700; }
 .passage .doc-sep { display: block; margin: 4px 0 -12px; padding: 4px 10px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 700; }
 mark { background: var(--mark); color: inherit; padding: 0 1px; }
-.qhead { font-weight: 600; margin: 0 0 4px; }
+.qhead { font-weight: 600; margin: 0 0 4px; white-space: pre-line; }
 .script { font-size: 14px; white-space: pre-wrap; }
 .play { font-size: 18px; }
 .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }

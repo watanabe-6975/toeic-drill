@@ -199,5 +199,125 @@ window.READING = (window.READING || []).concat([
   ],
   "qs": [["この記事は主に何についてのものか。", "新しい航空路線"], ["ルブランさんによると、出張の需要が見込まれるのはなぜか。", "リスボンに事務所を作るカナダの会社が増えているから。"], ["ブラントさんの航空券について何がうかがえるか。", "割引の値段で買われた。"], ["ブラントさんはトロントで何を使えると考えられるか。", "空港のラウンジ"], ["ブラントさんはいつリスボンのチームと夕食をとりたいと考えているか。", "6月18日"]]
  }
+},
+{
+ "type": "p7",
+ "full": true,
+ "genre": "ウェブページ・申込書・メール",
+ "title": "研修週間の申し込み",
+ "docs": [
+  [
+   "ウェブページ",
+   "Northfield Business Council\nProfessional Development Week, March 9–13\n\nEach spring, the Northfield Business Council offers a week of practical half-day workshops for people working at local companies. All workshops take place at the Council's Training Center, 45 Grove Street, from 9:00 A.M. to 12:30 P.M.\n\nMonday, March 9 — Leading Effective Meetings (Instructor: Paula Grant)\nTuesday, March 10 — Writing Clear Business E-mails (Instructor: Owen Hughes)\nWednesday, March 11 — Introduction to Project Budgets (Instructor: Mira Shah)\nThursday, March 12 — Presenting Data with Confidence (Instructor: Owen Hughes)\nFriday, March 13 — Negotiation Skills for Beginners (Instructor: Thomas Byrne)\n\nFees: $90 per workshop. Council members pay $70 per workshop. Anyone who registers for three or more workshops receives an additional $10 off each workshop. Coffee and tea are served during the morning break. Lunch is not included, but there are several cafés within walking distance.\n\nRegistration closes on February 27. Because each workshop is limited to 20 participants, early registration is recommended. Participants who cancel at least seven days before a workshop will receive a full refund.\n\nEach workshop combines short lectures with group exercises based on real business situations. Participants should bring a laptop or tablet, as some exercises require spreadsheet software. A certificate of completion will be given to everyone who attends the full session."
+  ],
+  [
+   "申込書",
+   "Northfield Business Council — Workshop Registration Form\n\nName: Sophie Laurent\nCompany: Ridgeline Architects\nE-mail: slaurent@ridgelinearch.com\nCouncil member: Yes (membership number 20417)\n\nWorkshops selected:\n- Leading Effective Meetings\n- Introduction to Project Budgets\n- Presenting Data with Confidence\n\nTotal fee: $180\nPayment method: Company credit card\n\nComments: I use a wheelchair. Could you let me know whether the training room can be reached without stairs?"
+  ],
+  [
+   "メール",
+   "From: Daniel Ortiz <dortiz@northfieldbc.org>\nTo: Sophie Laurent <slaurent@ridgelinearch.com>\nDate: March 2\nSubject: Your workshop registration\n\nDear Ms. Laurent,\n\nThank you for registering for this year's Professional Development Week. To answer the question on your form, the Training Center has a ramp at the main entrance and an elevator to the second-floor training room, so you should have no difficulty getting around. Free parking is available in the lot behind the building, and the spaces closest to the entrance are reserved for visitors with disabilities.\n\nI also need to inform you of a schedule change. Because the instructor has a conflict, the workshop on presenting data has been moved from Thursday to Friday, March 13, at the same time. The negotiation workshop originally planned for that day will now take place on Thursday. If the new date does not suit you, please let me know by March 10, and we will refund the fee for that workshop in full, even though the usual cancellation deadline will have passed.\n\nWe look forward to seeing you on March 9.\n\nBest regards,\nDaniel Ortiz\nProgram Coordinator, Northfield Business Council"
+  ]
+ ],
+ "qs": [
+  [
+   "What is indicated about the workshops?",
+   [
+    "They are held in the morning.",
+    "They include a free lunch.",
+    "They are taught by the same instructor.",
+    "They are open only to Council members."
+   ],
+   "from 9:00 A.M. to 12:30 P.M.",
+   "講座はすべて『午前9時から午後12時半』で、午前中に行われる。昼食は含まれない（Lunch is not included）。講師は曜日ごとに違う（ヒューズさんは2つ担当）。会員でなくても1講座90ドルで申し込める。",
+   "rd/照合"
+  ],
+  [
+   "How much did Ms. Laurent pay for each workshop?",
+   [
+    "$60",
+    "$70",
+    "$80",
+    "$90"
+   ],
+   [
+    "Council members pay $70 per workshop. Anyone who registers for three or more workshops receives an additional $10 off each workshop.",
+    "Total fee: $180"
+   ],
+   "申込書から、ローランさんは会員で、講座を3つ選んでいる。ウェブページでは、会員は1講座70ドルで、3つ以上申し込むとさらに1講座10ドル引き。70 − 10 = 60ドルで、3つで180ドル（申込書の合計と合う）。70ドルは会員の値段だけ、90ドルは会員でない人の値段。",
+   "rd/照合"
+  ],
+  [
+   "What is indicated about the Training Center?",
+   [
+    "It has an elevator.",
+    "It is located next to a café.",
+    "Its rooms hold up to 30 people.",
+    "It was recently renovated."
+   ],
+   "has a ramp at the main entrance and an elevator to the second-floor training room",
+   "メールで『正面入口にスロープがあり、2階の研修室へはエレベーターで行ける』と答えている。カフェは『歩いて行ける距離にいくつかある』で、隣にあるとは書かれていない。各講座は20人まで。改装の話はない。",
+   "rd/照合"
+  ],
+  [
+   "Who will most likely teach Ms. Laurent's workshop on March 13?",
+   [
+    "Owen Hughes",
+    "Thomas Byrne",
+    "Paula Grant",
+    "Mira Shah"
+   ],
+   [
+    "Thursday, March 12 — Presenting Data with Confidence (Instructor: Owen Hughes)",
+    "the workshop on presenting data has been moved from Thursday to Friday, March 13, at the same time"
+   ],
+   "メールによると、データの発表の講座が木曜から金曜（3月13日）に移った。申込書でローランさんはこの講座を選んでいる。ウェブページでは、この講座の講師はオーウェン・ヒューズさん。3月13日の元の講座（交渉）の講師バーンさんを選ぶのは、日付だけで判断したときの誤り。グラントさんは月曜、シャーさんは水曜の講師。",
+   "rd/照合"
+  ],
+  [
+   "What is suggested about the refund offered in the e-mail?",
+   [
+    "It is an exception to the usual policy.",
+    "It will be paid to Ms. Laurent's personal bank account.",
+    "It covers all three workshops.",
+    "It must be requested by telephone."
+   ],
+   [
+    "Participants who cancel at least seven days before a workshop will receive a full refund.",
+    "we will refund the fee for that workshop in full, even though the usual cancellation deadline will have passed"
+   ],
+   "ウェブページの決まりでは、全額返金は『講座の7日前までに取り消した人』だけ。3月13日の講座なら3月6日が期限だが、メールでは『いつもの期限は過ぎているが、3月10日までに知らせれば全額返す』としている。いつもの決まりの例外と言える。返金は日程が変わった1講座分だけで、3つ全部ではない。支払いは会社のカードで、個人の口座の話はない。連絡の方法は電話と決められていない。",
+   "rd/推測"
+  ]
+ ],
+ "ja": {
+  "docs": [
+   "ノースフィールド経済協議会\n能力開発週間（3月9日〜13日）\n\nノースフィールド経済協議会は毎年春、地元の会社で働く人のために、半日の実践的な講座を1週間開いています。講座はすべて、協議会の研修センター（グローブ通り45番地）で、午前9時から午後12時半まで行います。\n\n3月9日（月）— 効果的な会議の進め方（講師：ポーラ・グラント）\n3月10日（火）— 分かりやすい仕事のメールの書き方（講師：オーウェン・ヒューズ）\n3月11日（水）— プロジェクトの予算入門（講師：ミラ・シャー）\n3月12日（木）— 自信を持ってデータを発表する（講師：オーウェン・ヒューズ）\n3月13日（金）— 初めての交渉術（講師：トーマス・バーン）\n\n料金：1講座90ドル。協議会の会員は1講座70ドル。3つ以上の講座に申し込んだ方は、さらに各講座10ドル引き。午前の休憩ではコーヒーと紅茶をお出しします。昼食は含まれませんが、歩いて行ける距離にカフェがいくつかあります。\n\n申し込みの締め切りは2月27日です。各講座の定員は20人のため、お早めにお申し込みください。講座の7日前までに取り消した方には全額を返金します。\n\nどの講座も、短い講義と、実際の仕事の場面をもとにしたグループ演習を組み合わせています。表計算ソフトを使う演習もあるため、ノートパソコンかタブレットをお持ちください。最後まで参加した方全員に修了証をお渡しします。",
+   "ノースフィールド経済協議会 講座申込書\n\n氏名：ソフィー・ローラン\n会社：リッジライン建築事務所\nメール：slaurent@ridgelinearch.com\n協議会の会員：はい（会員番号 20417）\n\n選んだ講座：\n- 効果的な会議の進め方\n- プロジェクトの予算入門\n- 自信を持ってデータを発表する\n\n合計金額：180ドル\n支払い方法：会社のクレジットカード\n\n備考：車いすを使っています。研修室まで階段を使わずに行けるかどうか教えていただけますか。",
+   "差出人：ダニエル・オルティス <dortiz@northfieldbc.org>\n宛先：ソフィー・ローラン <slaurent@ridgelinearch.com>\n日付：3月2日\n件名：講座のお申し込みについて\n\nローラン様\n\n今年の能力開発週間にお申し込みいただき、ありがとうございます。申込書のご質問にお答えしますと、研修センターは正面入口にスロープがあり、2階の研修室まではエレベーターで行けますので、移動に困ることはないと思います。建物の裏の駐車場は無料で使え、入口にいちばん近い区画は体の不自由な方のために空けてあります。\n\nまた、日程の変更をお知らせしなければなりません。講師の都合により、データの発表の講座は木曜日から3月13日（金）に、同じ時間で移りました。もともとその日に予定していた交渉の講座は木曜日に行います。新しい日程のご都合が悪い場合は、3月10日までにお知らせください。いつもの取り消しの期限は過ぎてしまいますが、その講座の料金を全額お返しします。\n\n3月9日にお会いできるのを楽しみにしております。\n\nよろしくお願いいたします。\nダニエル・オルティス\nノースフィールド経済協議会 プログラム担当"
+  ],
+  "qs": [
+   [
+    "講座について何が示されているか。",
+    "午前中に行われる。"
+   ],
+   [
+    "ローランさんは1講座にいくら払ったか。",
+    "60ドル"
+   ],
+   [
+    "研修センターについて何が示されているか。",
+    "エレベーターがある。"
+   ],
+   [
+    "3月13日のローランさんの講座を教えるのは誰だと考えられるか。",
+    "オーウェン・ヒューズ"
+   ],
+   [
+    "メールで申し出ている返金について何がうかがえるか。",
+    "いつもの決まりの例外である。"
+   ]
+  ]
+ }
 }
 ]);

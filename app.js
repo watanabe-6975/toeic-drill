@@ -1,7 +1,7 @@
 'use strict';
 /* TOEIC Drill — 文法・読解・リスニングの「解く練習」アプリ（ビルド不要の静的アプリ）。リーディングは本番形式の通し（75分）も解ける */
 
-const APP_VERSION = 11; // sw.js の VERSION（toeic-drill-v11）と同じ数字にする。tools/check.py で点検
+const APP_VERSION = 12; // sw.js の VERSION（toeic-drill-v12）と同じ数字にする。tools/check.py で点検
 const EXAM_DATE = '2026-12-19';
 const STORE_KEY = 'toeicDrill.v1';
 const CAT = { pos: '品詞', tense: '時制・態', prep: '前置詞', conj: '接続詞', rel: '関係詞', usage: '語法' };
@@ -19,6 +19,9 @@ function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padSta
 function today() { return ymd(new Date()); }
 function addDays(s, n) { const [y, m, d] = s.split('-').map(Number); return ymd(new Date(y, m - 1, d + n)); }
 function daysBetween(a, b) { const p = (s) => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); }; return Math.round((p(b) - p(a)) / 864e5); }
+/* 文挿入（Part 7 の「—[1]—〜—[4]— のどこに入るか」）の選択肢は並べ替えず、本番と同じく [1]→[4] の順に出す */
+const isPosOpts = (o) => o.every((x) => /^\[\d\]$/.test(x));
+const optOrder = (o) => (isPosOpts(o) ? o.slice().sort() : shuffle(o));
 function pct(c, n) { return n ? Math.round((c / n) * 100) + '%' : '—'; }
 function weightedSample(pool, n, wf) {
   const items = pool.map((x) => ({ x, w: Math.max(0.01, wf(x)) })); const out = [];
@@ -209,8 +212,17 @@ function pickP5(n, filter) {
   }
   return out.map((q) => q.id);
 }
+/* 本番形式用に取っておくセット：まだ解いていない本番の長さの Part 7 と、本番形式2回分（8セット）までのまだ解いていない Part 6。
+   ふだんの練習（今日のメニュー・長文の「解く」ボタン）では選ばない */
+const MOCK_KEEP_P6 = 8;
+function mockReserve() {
+  const keep = new Set(DB.sets.filter((s) => s.type === 'p7' && s.full && !setSeen(s)).map((s) => s.id));
+  DB.sets.filter((s) => s.type === 'p6' && !setSeen(s)).slice(0, MOCK_KEEP_P6).forEach((s) => keep.add(s.id));
+  return keep;
+}
 function pickSets(list, n, filter) {
-  const pool = list.filter(filter || (() => true));
+  const keep = list === DB.sets ? mockReserve() : new Set();
+  const pool = list.filter(filter || (() => true)).filter((s) => !keep.has(s.id));
   let out = shuffle(pool.filter(setDue)).slice(0, n);
   if (out.length < n) out = out.concat(shuffle(pool.filter((s) => !setSeen(s))).slice(0, n - out.length));
   if (out.length < n) out = out.concat(shuffle(pool.filter((s) => !out.includes(s))).slice(0, n - out.length));
@@ -569,7 +581,7 @@ function renderP3(set) {
 /* 長文・会話の共通部分：本文の下に設問をタブ（Q1・Q2…）で並べ、好きな順に切り替えて解ける。
    答えると根拠の文に色が付く。本文は描き直してもスクロール位置を保つ */
 function renderQuestionSet(set, bodyFn, label, part, hl, afterRender) {
-  const st = { cur: 0, answers: set.qs.map(() => null), opts: set.qs.map((q) => shuffle(q.o)) };
+  const st = { cur: 0, answers: set.qs.map(() => null), opts: set.qs.map((q) => optOrder(q.o)) };
   const marks = () => set.qs.filter((q, i) => st.answers[i] && q.ev).flatMap((q) => q.evs);
   const allDone = () => st.answers.every(Boolean);
   view(progHtml(label) + '<div id="qbody"></div><div class="qtabs" id="qtabs" role="tablist"></div><div id="qarea"></div>');
@@ -665,7 +677,13 @@ function buildMock() {
   // 1つの文書は本番と同じく 2問×4・3問×3・4問×3（計29問）
   const singles = DB.sets.filter((x) => x.type === 'p7' && x.ndocs === 1);
   const p7 = [];
-  [[2, 4], [3, 3], [4, 3]].forEach(([k, n]) => p7.push(...prefer(singles.filter((x) => x.qs.length === k)).slice(0, n)));
+  // 文挿入の設問は本番では1回に2問。3問と4問のセットから、まだ解いていない文挿入のセットを1つずつ入れ、ほかは文挿入のないセットにする
+  const hasIns = (x) => x.qs.some((q) => isPosOpts(q.o));
+  [[2, 4], [3, 3], [4, 3]].forEach(([k, n]) => {
+    const f = prefer(singles.filter((x) => x.qs.length === k));
+    const ins = k > 2 ? f.find((x) => hasIns(x) && !lastSeen(qids(x))) : null;
+    p7.push(...(ins ? [ins].concat(f.filter((x) => !hasIns(x)).slice(0, n - 1)) : f.slice(0, n)));
+  });
   let n7 = count(p7) + count(multi);
   // セットが足りないときは、残りの1つの文書のセットで54問に近づける
   const rest = prefer(singles.filter((x) => !p7.includes(x)));
@@ -677,7 +695,7 @@ function buildMock() {
   p7.sort((a, b) => a.qs.length - b.qs.length); // 設問の少ないセットから（2問→3問→4問）
   p7.push(...multi.sort((a, b) => a.ndocs - b.ndocs)); // 最後に2つの文書、3つの文書の順
   const ids = p5.concat(...p6.map(qids), ...p7.map(qids));
-  const opts = {}; ids.forEach((id) => { opts[id] = shuffle(DB.byId[id].o); });
+  const opts = {}; ids.forEach((id) => { opts[id] = optOrder(DB.byId[id].o); });
   S.mock = { date: today(), ids, opts, ans: {}, flag: {}, cur: 0, sec: 0, partSec: { p5: 0, p6: 0, p7: 0 } };
   mockSheet = false;
   saveState();
@@ -733,7 +751,7 @@ function renderMock() {
   if (!M.ids.length) { S.mock = null; saveState(); return renderReadingHome(); }
   M.cur = Math.min(Math.max(0, M.cur), M.ids.length - 1);
   const id = M.ids[M.cur]; const q = DB.byId[id]; const part = mockPart(q);
-  const opts = M.opts[id] || (M.opts[id] = shuffle(q.o));
+  const opts = M.opts[id] || (M.opts[id] = optOrder(q.o));
   const optHtml = '<div class="opts">' + opts.map((o, k) => '<button class="opt' + (o === M.ans[id] ? ' sel' : '') + '" data-i="' + k + '"><b>(' + LETTERS[k] + ')</b>' + esc(o) + '</button>').join('') + '</div>';
   const old = $('#passage'); const oldSet = old && old.dataset.set; const top = old ? old.scrollTop : 0;
   let body;

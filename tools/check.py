@@ -18,6 +18,8 @@
 - 日本語訳: すべての問題・本文・会話に訳があるか / 訳の数（設問数・発言数）が合っているか
 - 本番の長さのセット（full: true）: 本文の語数が本番の目安以上か
   （1つの文書 2問 100語・3問 150語・4問 250語／2つの文書 350語／3つの文書 450語）
+- Part 7 の文挿入（選択肢が [1]〜[4]）: 1つの文書のセットだけ / 1セット1問まで / 本文に —[1]—〜—[4]— が1つずつ /
+  設問に入れる文（"…"）がある / 根拠に正解の位置の印が入っているか（答えのずれ）
 - 版番号: sw.js の VERSION の数字と app.js の APP_VERSION が一致するか
 """
 import json
@@ -127,7 +129,7 @@ for where, it in p5:
 
 # ---------- 長文 ----------
 sets = [(f"reading_p6.js#{i + 1}", r) for i, r in enumerate(load("reading_p6.js", "READING"))]
-for f in ("reading_p7.js", "reading_p7b.js", "reading_p7m.js", "reading_p7f.js", "reading_p7f2.js", "reading_p7mf.js", "reading_p7mf2.js"):
+for f in ("reading_p7.js", "reading_p7b.js", "reading_p7m.js", "reading_p7f.js", "reading_p7f2.js", "reading_p7f3.js", "reading_p7mf.js", "reading_p7mf2.js"):
     sets += [(f"{f}#{i + 1}", r) for i, r in enumerate(load(f, "READING"))]
 titles = set()
 for where, r in sets:
@@ -174,6 +176,7 @@ for where, r in sets:
     titles.add(r["title"])
     if not 2 <= len(r["qs"]) <= 5:
         err(where, f"設問が{len(r['qs'])}問（2〜5問のはず）")
+    n_ins = 0
     for j, q in enumerate(r["qs"]):
         w = f"{where} Q{j + 1}"
         if not (isinstance(q, list) and len(q) in (4, 5)):
@@ -181,6 +184,21 @@ for where, r in sets:
             continue
         qs, opts, ev, ex = q[:4]
         unique_opts(w, opts, 4)
+        if all(isinstance(o, str) and re.fullmatch(r"\[\d\]", o) for o in opts):
+            n_ins += 1
+            if docs or r.get("type") != "p7":
+                err(w, "文挿入（[1]〜[4]）は Part 7 の1つの文書のセットだけ")
+            if sorted(opts) != ["[1]", "[2]", "[3]", "[4]"]:
+                err(w, f"文挿入の選択肢は [1]〜[4]: {opts}")
+            for k in range(1, 5):
+                if r["text"].count(f"—[{k}]—") != 1:
+                    err(w, f"本文に —[{k}]— がちょうど1つではない")
+            if not re.search(r'\n"[^"]{10,}"$', qs):
+                err(w, '文挿入の設問の最後に、改行して入れる文（"…"）を書く')
+            if isinstance(ev, str) and f"—{opts[0]}—" not in ev:
+                err(w, f"根拠に正解の位置 —{opts[0]}— が入っていない（答えのずれの疑い）")
+            if q[4:] != ["rd/文挿入"]:
+                err(w, "文挿入のタグは rd/文挿入")
         if isinstance(ev, list):
             if not docs:
                 err(w, "根拠をリストにできるのは複数の文書のセットだけ")
@@ -196,6 +214,8 @@ for where, r in sets:
         if len(q) == 5 and not re.fullmatch(r"[a-z]+/[^/]+", q[4]):
             err(w, f"タグの形式が不正: {q[4]}")
         terms_in(w, ex)
+    if n_ins > 1:
+        err(where, f"文挿入の設問が{n_ins}問（1セット1問まで）")
     # 根拠どうしが一部だけ重なっていると、片方に印が付かない（片方がもう片方を丸ごと含むのはよい）
     spans = []
     for q in r["qs"]:
