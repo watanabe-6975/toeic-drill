@@ -1,7 +1,7 @@
 'use strict';
 /* TOEIC Drill — 文法・読解・リスニングの「解く練習」アプリ（ビルド不要の静的アプリ）。リーディングは本番形式の通し（75分）も解ける */
 
-const APP_VERSION = 12; // sw.js の VERSION（toeic-drill-v12）と同じ数字にする。tools/check.py で点検
+const APP_VERSION = 13; // sw.js の VERSION（toeic-drill-v13）と同じ数字にする。tools/check.py で点検
 const EXAM_DATE = '2026-12-19';
 const STORE_KEY = 'toeicDrill.v1';
 const CAT = { pos: '品詞', tense: '時制・態', prep: '前置詞', conj: '接続詞', rel: '関係詞', usage: '語法' };
@@ -72,6 +72,7 @@ function loadState() {
     if (raw) S = Object.assign(blankState(), JSON.parse(raw));
   } catch (e) { storageOK = false; S = blankState(); }
   S.settings = Object.assign(blankState().settings, S.settings || {});
+  S.mocks = attachMockLog(S.mocks || [], S.mockLog); S.mockLog = null;
   loadDev(); ensureBy();
 }
 function saveState() {
@@ -141,6 +142,23 @@ function ensureBy() {
   });
 }
 const myBucket = () => { if (!DEV) loadDev(); if (!S.by) ensureBy(); return S.by[DEV] || (S.by[DEV] = emptyBucket()); };
+/* v12 までは本番形式の答え（mockLog）を最後の1回分だけ別に持っていた。v13 からは各回の記録（mocks の各要素）に log として持つ */
+function attachMockLog(mocks, log) {
+  const m = mocks.slice(); const k = m.length - 1;
+  if (log && k >= 0 && !m[k].log) m[k] = Object.assign({}, m[k], { log });
+  return m;
+}
+/* 2台の本番形式の記録を合わせる。同じ回（答えの記録を除いて同じ）は1つにして、答えの記録がある方を残す */
+function mergeMocks(a, b, max) {
+  const key = (x) => { const y = Object.assign({}, x); delete y.log; return JSON.stringify(y); };
+  const out = []; const at = {};
+  a.concat(b).forEach((x, i) => {
+    const k = key(x);
+    if (k in at) { if (!out[at[k]][0].log && x.log) out[at[k]][0] = x; return; }
+    at[k] = out.length; out.push([x, i]);
+  });
+  return out.sort((p, q) => (p[0].date < q[0].date ? -1 : p[0].date > q[0].date ? 1 : p[1] - q[1])).map((p) => p[0]).slice(-max);
+}
 /* 別の端末で書き出した記録を、今の記録にまとめる。戻り値は画面に出す説明 */
 function mergeState(d) {
   const before = Object.values(S.log).reduce((n, L) => n + L.n, 0);
@@ -160,9 +178,7 @@ function mergeState(d) {
   Object.entries(d.seen || {}).forEach(([t, day]) => { if (!S.seen[t] || day < S.seen[t]) S.seen[t] = day; });
   const union = (a, b, max) => { const seen = new Set(); return (a || []).concat(b || []).filter((x) => { const k = JSON.stringify(x); if (seen.has(k)) return false; seen.add(k); return true; })
     .map((x, i) => [x, i]).sort((p, q) => (p[0].date < q[0].date ? -1 : p[0].date > q[0].date ? 1 : p[1] - q[1])).map((p) => p[0]).slice(-max); };
-  const lastDate = (m) => (m && m.length ? m[m.length - 1].date : '');
-  if (d.mockLog && lastDate(d.mocks) > lastDate(S.mocks)) S.mockLog = d.mockLog;
-  S.timed = union(S.timed, d.timed, 50); S.mocks = union(S.mocks, d.mocks, 30);
+  S.timed = union(S.timed, d.timed, 50); S.mocks = mergeMocks(S.mocks || [], attachMockLog(d.mocks || [], d.mockLog), MOCK_KEEP);
   let note = '';
   if (d.mock && d.mock.ids && (!S.mock || d.mock.sec > S.mock.sec)) { note = S.mock ? '途中の本番形式は、進んでいる方（読み込んだファイル）を残しました。' : '読み込んだファイルの途中の本番形式を「続きから」で解けます。'; S.mock = d.mock; mockSheet = false; }
   const after = Object.values(S.log).reduce((n, L) => n + L.n, 0);
@@ -318,7 +334,7 @@ function route() {
   if (h === 'run' && SES) { setTab(SES.tab); return renderUnit(); }
   SES = null;
   if (h === 'mock') { setTab('reading'); return S.mock ? (mockSheet ? renderMockSheet() : renderMock()) : renderReadingHome(); }
-  if (h === 'mockresult') { setTab('reading'); return renderMockResult(); }
+  if (h === 'mockresult' || h.startsWith('mockresult/')) { setTab('reading'); return renderMockResult(h.split('/')[1]); }
   const [page, sub] = h.split('/');
   const pages = { menu: renderMenu, p5: renderP5Home, reading: renderReadingHome, listening: renderListeningHome, stats: renderStats, glossary: renderGlossary };
   setTab(page in pages && page !== 'glossary' ? page : page === 'glossary' ? 'stats' : 'menu');
@@ -653,6 +669,7 @@ function renderP2(q) {
    途中では正誤を出さず、最後にまとめて採点する。前後の問題に自由に戻れ、見直しの印を付けられる。
    時間はこの画面を開いている間だけ進む（アプリを閉じる・ほかの画面に行くと止まり、続きから再開できる） */
 const MOCK_SEC = 75 * 60;
+const MOCK_KEEP = 30; // 本番形式の記録（答えも含む）を残す回数
 const MOCK_PART = { p5: 'Part 5', p6: 'Part 6', p7: 'Part 7' };
 const MOCK_PACE = { p5: 10, p6: 10, p7: 55 }; // 時間配分の目安（分）
 let mockSheet = false; let mockLast = 0; let mockTicks = 0;
@@ -710,7 +727,7 @@ function mockCardHtml() {
   const last = (S.mocks || [])[S.mocks.length - 1];
   return '<div class="card"><div class="title"><b>本番形式（リーディング通し・75分）</b></div>' +
     '<p class="muted">Part 5 30問 → Part 6 16問 → Part 7 54問 の100問を、本番と同じ順番と制限時間で解きます。答え合わせは最後にまとめて。まだ解いていない問題から選びます。</p>' +
-    '<div class="row"><button class="btn" id="mockStart">始める</button>' + (last && S.mockLog ? '<a class="btn sub" href="#mockresult">前回の結果</a>' : '') + '</div>' +
+    '<div class="row"><button class="btn" id="mockStart">始める</button>' + (last && last.log ? '<a class="btn sub" href="#mockresult">前回の結果</a>' : '') + '</div>' +
     (last ? '<p class="small muted">前回（' + last.date.slice(5).replace('-', '/') + '）：' + last.c + ' / ' + last.n + '問（' + pct(last.c, last.n) + '）・' + fmtTime(last.sec) + '</p>' : '') +
     '</div>';
 }
@@ -824,45 +841,54 @@ function finishMock(timeUp) {
     log.push(e);
   });
   const partSec = {}; Object.keys(parts).forEach((k) => { partSec[k] = Math.round(M.partSec[k] || 0); });
-  S.mocks = (S.mocks || []).concat([{ date: today(), n: M.ids.length, c, parts, sec: Math.round(M.sec), partSec, blank, timeUp: !!timeUp }]).slice(-30);
-  S.mockLog = log; S.mock = null; mockSheet = false;
+  S.mocks = (S.mocks || []).concat([{ date: today(), n: M.ids.length, c, parts, sec: Math.round(M.sec), partSec, blank, timeUp: !!timeUp, log }]).slice(-MOCK_KEEP);
+  S.mock = null; mockSheet = false;
   saveState();
   if (timeUp) alert('時間です。ここまでの答えで採点します。');
   history.replaceState(null, '', '#mockresult');
   route();
 }
-function renderMockResult() {
-  const r = (S.mocks || [])[S.mocks.length - 1];
+/* k：S.mocks の何番目の回か（省くと最新の回） */
+function renderMockResult(k) {
+  const ms = S.mocks || []; const i = k == null || k === '' ? ms.length - 1 : +k;
+  const r = ms[i];
   if (!r) return renderReadingHome();
   const rows = Object.keys(MOCK_PART).map((k) => {
     const [n, c] = r.parts[k]; const m = Math.round((r.partSec[k] || 0) / 60);
     return '<tr><td>' + MOCK_PART[k] + '</td><td class="r">' + c + ' / ' + n + '（' + pct(c, n) + '）</td><td class="r">' + m + '分 <span class="muted small">目安 ' + MOCK_PACE[k] + '分</span></td></tr>';
   }).join('');
   const p5avg = r.parts.p5[0] ? Math.round(r.partSec.p5 / r.parts.p5[0]) : 0;
-  view('<h1>本番形式の結果</h1><div class="card"><p><b>' + r.n + '問中 ' + r.c + '問正解（' + pct(r.c, r.n) + '）</b></p>' +
+  view('<h1>本番形式の結果</h1>' + (i < ms.length - 1 ? '<p class="muted">' + mockDate(r) + ' に解いた回</p>' : '') + '<div class="card"><p><b>' + r.n + '問中 ' + r.c + '問正解（' + pct(r.c, r.n) + '）</b></p>' +
     '<p class="muted">かかった時間 ' + fmtTime(r.sec) + ' / 75:00' + (r.timeUp ? '（時間切れ）' : '') + (r.blank ? '・未回答 ' + r.blank + '問' : '') + '</p>' +
     '<table class="weak">' + rows + '</table>' +
     (p5avg ? '<p class="small muted">Part 5 は1問あたり平均 ' + p5avg + '秒（目安 20秒）。時間はその問題を開いていた長さで数えています。</p>' : '') +
     '<p class="small muted">答えた問題は、ふだんの練習と同じく、間違えたものが翌日から復習に戻ってきます。未回答の問題は記録していません。</p></div>' +
-    mockHistoryHtml() +
-    mockReviewHtml() +
+    mockReviewHtml(r.log) +
+    mockHistoryHtml(i) +
     '<a class="btn wide" href="#reading">もどる</a>');
   const fb = $('#onlyFlag');
   if (fb) fb.onclick = () => { const on = $('#mockrv').classList.toggle('only-flag'); fb.textContent = on ? 'すべての問題を表示' : '★ の問題だけ表示'; };
 }
-function mockReviewHtml() {
-  if (!S.mockLog) return '';
-  const fl = S.mockLog.filter((e) => e.flag); const fc = fl.filter((e) => e.ok).length;
+function mockReviewHtml(log) {
+  if (!log) return '<p class="muted small">この回は答えの記録がありません（v12 までは最後の1回分だけ残していました）。</p>';
+  const fl = log.filter((e) => e.flag); const fc = fl.filter((e) => e.ok).length;
   const head = fl.length
     ? '<div class="card"><p>★ 見直しの印を付けた問題：' + fl.length + '問（正解 ' + fc + '問・' + pct(fc, fl.length) + '）</p><button class="btn sub" id="onlyFlag">★ の問題だけ表示</button></div>'
     : '';
-  return '<h2>解いた問題（タップで答えと訳）</h2>' + head + '<div id="mockrv">' + reviewListHtml(S.mockLog) + '</div>';
+  return '<h2>解いた問題（タップで答えと訳）</h2>' + head + '<div id="mockrv">' + reviewListHtml(log) + '</div>';
 }
-function mockHistoryHtml() {
-  const h = (S.mocks || []).slice(-5).reverse(); if (!h.length) return '';
-  return '<h2>本番形式の記録（最近5回）</h2><div class="card">' + h.map((r) =>
-    '<div class="mock-row"><div class="spread"><span>' + r.date.slice(5).replace('-', '/') + '</span><b>' + r.c + ' / ' + r.n + '（' + pct(r.c, r.n) + '）・' + fmtTime(r.sec) + '</b></div>' +
-    '<div class="small muted">' + Object.keys(MOCK_PART).map((k) => MOCK_PART[k] + ' ' + pct(r.parts[k][1], r.parts[k][0])).join('　') + '</div></div>').join('') + '</div>';
+const mockDate = (r) => r.date.slice(5).replace('-', '/');
+/* 本番形式の記録の一覧。答えの記録がある回はタップでその回の結果と答えを開く。cur：今開いている回 */
+function mockHistoryHtml(cur) {
+  const ms = S.mocks || []; if (!ms.length) return '';
+  const row = (r, i) => {
+    const inner = '<div class="spread"><span>' + mockDate(r) + (i === cur ? '（表示中）' : '') + '</span><b>' + r.c + ' / ' + r.n + '（' + pct(r.c, r.n) + '）・' + fmtTime(r.sec) + (r.log && i !== cur ? ' ›' : '') + '</b></div>' +
+      '<div class="small muted">' + Object.keys(MOCK_PART).map((k) => MOCK_PART[k] + ' ' + pct(r.parts[k][1], r.parts[k][0])).join('　') + '</div>';
+    return r.log && i !== cur ? '<a class="mock-row link" href="#mockresult/' + i + '">' + inner + '</a>' : '<div class="mock-row' + (i === cur ? ' cur' : '') + '">' + inner + '</div>';
+  };
+  const rows = ms.map((r, i) => row(r, i)).reverse();
+  const more = rows.length > 5 ? '<details class="mock-more"><summary class="small muted">それより前の ' + (rows.length - 5) + '回</summary>' + rows.slice(5).join('') + '</details>' : '';
+  return '<h2>本番形式の記録（タップで答えを見返す）</h2><div class="card">' + rows.slice(0, 5).join('') + more + '</div>';
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.mock) saveState(); });
 
