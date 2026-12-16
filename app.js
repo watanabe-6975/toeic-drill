@@ -1,7 +1,7 @@
 'use strict';
 /* TOEIC Drill — 文法・読解・リスニングの「解く練習」アプリ（ビルド不要の静的アプリ）。リーディングは本番形式の通し（75分）も解ける */
 
-const APP_VERSION = 13; // sw.js の VERSION（toeic-drill-v13）と同じ数字にする。tools/check.py で点検
+const APP_VERSION = 14; // sw.js の VERSION（toeic-drill-v14）と同じ数字にする。tools/check.py で点検
 const EXAM_DATE = '2026-12-19';
 const STORE_KEY = 'toeicDrill.v1';
 const CAT = { pos: '品詞', tense: '時制・態', prep: '前置詞', conj: '接続詞', rel: '関係詞', usage: '語法' };
@@ -34,10 +34,11 @@ function weightedSample(pool, n, wf) {
 }
 
 /* ---------- 問題データの読み込み ---------- */
-const DB = { p5: [], sets: [], p2: [], p3: [], byId: {} };
-(window.P5 || []).forEach(([tag, s, o, ex, ja]) => {
-  const q = { id: 'p5' + hash(s), kind: 'p5', tag, cat: tag.split('/')[0], s, o, ans: o[0], ex, ja: ja || '' };
-  DB.p5.push(q); DB.byId[q.id] = q;
+const DB = { p5: [], sets: [], p2: [], p3: [], byId: {}, weak: { p5: [], sets: [] } };
+/* 弱点集中コースの問題（data/p5_weak.js・data/reading_weak.js）は DB.weak に分けて持つ。ふだんの練習・今日のメニュー・本番形式には混ぜない */
+(window.P5 || []).forEach(([tag, s, o, ex, ja, course]) => {
+  const q = { id: 'p5' + hash(s), kind: 'p5', tag, cat: tag.split('/')[0], s, o, ans: o[0], ex, ja: ja || '', course: course || null };
+  (course ? DB.weak.p5 : DB.p5).push(q); DB.byId[q.id] = q;
 });
 /* 複数の文書のセット（Part 7 後半）は docs: [[種類, 本文], …]。表示用に「〔文書1／3〕種類」の見出しを付けて1つの本文にまとめる */
 const joinDocs = (docs, texts) => docs.map((d, i) => '〔文書' + (i + 1) + '／' + docs.length + '〕' + d[0] + '\n' + texts[i]).join('\n\n');
@@ -46,9 +47,9 @@ const joinDocs = (docs, texts) => docs.map((d, i) => '〔文書' + (i + 1) + '�
   const id = 'rd' + hash(r.title + text.slice(0, 80));
   const ja = r.ja || { text: '', qs: [] };
   const jaText = r.docs ? joinDocs(r.docs, ja.docs || []) : ja.text;
-  const set = { id, kind: 'rd', type: r.type, genre: r.genre, title: r.title, text, ja: jaText, ndocs: r.docs ? r.docs.length : 1, full: !!r.full, qs: [] };
+  const set = { id, kind: 'rd', type: r.type, genre: r.genre, title: r.title, text, ja: jaText, ndocs: r.docs ? r.docs.length : 1, full: !!r.full, course: r.course || null, qs: [] };
   r.qs.forEach(([q, o, ev, ex, tag], i) => { const evs = [].concat(ev); const x = { id: id + '-' + i, kind: 'rd', set: id, q, o, ans: o[0], ev: evs[0], evs, ex, tag: tag || null, ja: ja.qs[i] || ['', ''] }; set.qs.push(x); DB.byId[x.id] = x; });
-  DB.sets.push(set); DB.byId[id] = set;
+  (set.course ? DB.weak.sets : DB.sets).push(set); DB.byId[id] = set;
 });
 const LIS = window.LISTENING || { p2: [], p3: [] };
 LIS.p2.forEach(([s, o, ex, ja]) => { const q = { id: 'p2' + hash(s), kind: 'p2', s, o, ans: o[0], ex, ja: ja || ['', ''] }; DB.p2.push(q); DB.byId[q.id] = q; });
@@ -207,6 +208,8 @@ function record(id, ok, part, tag) {
   saveState();
 }
 const isDue = (id) => { const r = S.items[id]; return !!(r && r.due && r.due <= today()); };
+const isWeakId = (id) => { const q = DB.byId[id]; return !!q && !!(q.course || (q.set && DB.byId[q.set].course)); };
+const dueCount = () => Object.keys(S.items).filter((id) => isDue(id) && !isWeakId(id)).length; // 弱点集中コースの問題は復習に出さないので数えない
 const isSeen = (id) => !!S.items[id];
 const setDue = (set) => set.qs.some((q) => isDue(q.id));
 const setSeen = (set) => set.qs.some((q) => isSeen(q.id));
@@ -336,8 +339,8 @@ function route() {
   if (h === 'mock') { setTab('reading'); return S.mock ? (mockSheet ? renderMockSheet() : renderMock()) : renderReadingHome(); }
   if (h === 'mockresult' || h.startsWith('mockresult/')) { setTab('reading'); return renderMockResult(h.split('/')[1]); }
   const [page, sub] = h.split('/');
-  const pages = { menu: renderMenu, p5: renderP5Home, reading: renderReadingHome, listening: renderListeningHome, stats: renderStats, glossary: renderGlossary };
-  setTab(page in pages && page !== 'glossary' ? page : page === 'glossary' ? 'stats' : 'menu');
+  const pages = { menu: renderMenu, weak: renderWeak, p5: renderP5Home, reading: renderReadingHome, listening: renderListeningHome, stats: renderStats, glossary: renderGlossary };
+  setTab(page === 'weak' ? 'menu' : page in pages && page !== 'glossary' ? page : page === 'glossary' ? 'stats' : 'menu');
   if (sub === 'run') { // 直接開始（スクリーンショット・ショートカット用）
     if (page === 'p5') return startSession('Part 5 練習', pickP5(10).map(unitOf), { tab: 'p5' });
     if (page === 'reading') return startSession('長文', pickSets(DB.sets, 1, (s) => s.type === 'p7').map(unitOf), { tab: 'reading' });
@@ -351,7 +354,7 @@ function renderMenu() {
   if (!S.menu || S.menu.date !== today()) buildMenu();
   if (S.menu.blocks.some((b) => b.k === 'ls')) { S.menu.blocks = S.menu.blocks.filter((b) => b.k !== 'ls'); saveState(); } // v3 までに作ったメニューからリスニングを外す
   const m = S.menu;
-  const dueTotal = Object.keys(S.items).filter(isDue).length;
+  const dueTotal = dueCount();
   let totalMin = 0, doneMin = 0;
   const blocks = m.blocks.map((b, i) => {
     const mins = b.ids.reduce((s, id) => s + unitMinutes(id), 0); totalMin += mins;
@@ -366,6 +369,7 @@ function renderMenu() {
   const t = S.log[today()];
   view('<h1>今日のメニュー</h1>' +
     '<p class="muted">学習2時間のうち、このアプリで解く分（約' + Math.round(totalMin) + '分）。復習 ' + dueTotal + ' 問を先に入れ、新しい問題は苦手な項目を多めに選んでいます。</p>' +
+    '<a class="card block" href="#weak" style="display:block;text-decoration:none;color:inherit"><div class="title">弱点集中コース</div><div class="muted">TEST 2 で落とした型だけを解く（Part 5 は1問20秒）。すきま時間向け</div></a>' +
     blocks +
     '<div class="card"><div class="spread"><span>今日解いた問題</span><b>' + (t ? t.n + '問・正答率 ' + pct(t.c, t.n) : '0問') + '</b></div>' +
     '<div class="bar" style="margin-top:8px"><i style="width:' + Math.min(100, Math.round((doneMin / Math.max(1, totalMin)) * 100)) + '%"></i></div></div>' +
@@ -378,6 +382,45 @@ function renderMenu() {
     startSession(b.title, b.ids.map(unitOf), { tab: 'menu', menuBlock: i, start: b.done });
   });
   $('#remake').onclick = () => { if (confirm('今日のメニューを作り直しますか？（進み具合はリセットされます）')) { buildMenu(); renderMenu(); } };
+}
+
+/* ---------- 弱点集中コース ----------
+   TEST 2 の弱点（①品詞と文の骨格 ②時制・態・前置詞と接続詞 ③Part 6 の時制・態・数 ④Part 7 で2つの文書を突き合わせない）だけを練習する。
+   まだ解いていない問題と、前回まちがえた問題を先に出す */
+const WEAK_COURSES = [
+  { k: 'w1', title: '① 品詞と文の骨格', note: '主語と動詞を先に探してから選ぶ', kind: 'p5' },
+  { k: 'w2', title: '② 時制・態・前置詞か接続詞か', note: '時を表す語と、主語が「する側」か「される側」か', kind: 'p5' },
+  { k: 'w3', title: '③ Part 6 時制・態・数', note: '空所の文だけでなく前後の文で時を決める', kind: 'rd' },
+  { k: 'w4', title: '④ Part 7 2つの文書の突き合わせ', note: '本文と同じ単語の選択肢を疑い、もう1つの文書で確かめる', kind: 'rd' },
+];
+const WEAK_RULES = ['空所の後ろに主語＋動詞があれば接続詞、名詞だけなら前置詞', '動詞がもうあれば、空所は分詞（物が主語で「〜される」なら -ed）', '物が主語なら受動態を疑い、時は next / last / since などの語で決める', 'Part 7 は本文と同じ単語の選択肢ほど疑い、言い換えを選ぶ', '数字・日付・条件は、もう1つの文書と必ず突き合わせる'];
+const weakItems = (k) => DB.weak.p5.filter((q) => q.course === k).concat(DB.weak.sets.filter((x) => x.course === k));
+const weakQids = (x) => (x.qs ? x.qs.map((q) => q.id) : [x.id]);
+const weakWrong = (x) => weakQids(x).some((id) => { const r = S.items[id]; return r && r.s === 0; });
+function weakOrder(items) { // まだ解いていない → 前回まちがえた → そのほか（それぞれの中は並べ替え）
+  const unseen = items.filter((x) => !weakQids(x).some(isSeen));
+  const wrong = items.filter((x) => !unseen.includes(x) && weakWrong(x));
+  return shuffle(unseen).concat(shuffle(wrong), shuffle(items.filter((x) => !unseen.includes(x) && !wrong.includes(x))));
+}
+function renderWeak() {
+  const cards = WEAK_COURSES.map((c) => {
+    const items = weakItems(c.k); const qids = items.flatMap(weakQids);
+    const done = qids.filter((id) => isSeen(id)).length; const wrong = qids.filter((id) => S.items[id] && S.items[id].s === 0).length;
+    const btns = c.kind === 'p5'
+      ? '<button class="btn" data-w="' + c.k + '" data-timed="1">20秒で解く</button><button class="btn sub" data-w="' + c.k + '">時間なし</button>'
+      : '<button class="btn" data-w="' + c.k + '">解く</button>';
+    return '<div class="card"><div class="title"><b>' + esc(c.title) + '</b></div><p class="muted">' + esc(c.note) + '</p>' +
+      '<p class="small muted">' + qids.length + '問中 ' + done + '問に挑戦済み' + (wrong ? '・前回まちがえた ' + wrong + '問' : '') + '</p>' +
+      '<div class="row">' + btns + (wrong ? '<button class="btn sub" data-w="' + c.k + '" data-wrong="1">まちがえた問題だけ</button>' : '') + '</div></div>';
+  }).join('');
+  view('<h1>弱点集中コース</h1><div class="card"><b>解く前に見る5つのルール</b><ol class="small">' + WEAK_RULES.map((r) => '<li>' + esc(r) + '</li>').join('') + '</ol>' +
+    '<p class="small muted">解説の最初の「ルール：」が、その問題で身につける一行です。まちがえた問題は、このページの「まちがえた問題だけ」で解き直せます（今日のメニューの復習には出ません）。</p></div>' + cards);
+  document.querySelectorAll('[data-w]').forEach((b) => b.onclick = () => {
+    const c = WEAK_COURSES.find((x) => x.k === b.dataset.w);
+    let items = weakOrder(weakItems(c.k));
+    if (b.dataset.wrong) items = items.filter(weakWrong);
+    startSession('弱点' + c.title.slice(0, 1), items.map((x) => unitOf(x.id)), { tab: 'menu', timed: !!b.dataset.timed, back: '#weak' });
+  });
 }
 
 /* ---------- Part 5 ---------- */
@@ -444,7 +487,7 @@ function renderListeningHome() {
 function startSession(title, units, opts) {
   opts = opts || {};
   if (!units.length) { alert('出せる問題がありません。'); return; }
-  SES = { title, units, i: opts.start || 0, ok: 0, n: 0, timed: !!opts.timed, times: [], log: [], tab: opts.tab || 'menu', menuBlock: opts.menuBlock };
+  SES = { title, units, i: opts.start || 0, ok: 0, n: 0, timed: !!opts.timed, times: [], log: [], tab: opts.tab || 'menu', menuBlock: opts.menuBlock, back: opts.back };
   history.replaceState(null, '', '#run');
   setTab(SES.tab);
   renderUnit();
@@ -472,9 +515,9 @@ function renderSummary() {
     S.timed.push({ date: today(), n: SES.n, c: SES.ok, avg }); S.timed = S.timed.slice(-50); saveState();
     extra = '<p>平均 ' + avg + ' 秒／問（目標 ' + TIMED_SEC + ' 秒）</p>';
   }
-  const back = SES.menuBlock != null ? '#menu' : '#' + SES.tab;
+  const back = SES.back || (SES.menuBlock != null ? '#menu' : '#' + SES.tab);
   view('<h1>おつかれさま</h1><div class="card"><p><b>' + SES.n + '問中 ' + SES.ok + '問正解（' + pct(SES.ok, SES.n) + '）</b></p>' + extra +
-    '<p class="muted">間違えた問題は 翌日・3日後・7日後 に復習として戻ってきます。</p></div>' +
+    '<p class="muted">' + (SES.back === '#weak' ? '間違えた問題は、弱点集中コースの「まちがえた問題だけ」で解き直せます。' : '間違えた問題は 翌日・3日後・7日後 に復習として戻ってきます。') + '</p></div>' +
     (SES.log.length ? '<h2>解いた問題（タップで答えと訳）</h2>' + reviewListHtml(SES.log) : '') +
     '<a class="btn wide" href="' + back + '">もどる</a>');
 }
@@ -911,7 +954,7 @@ function renderStats() {
     return '<tr><td>' + (i + 1) + '. ' + esc(sub) + ' <span class="muted small">' + (CAT[cat] || '長文') + '</span></td><td class="r">' + pct(w.c, w.n) + '（' + w.n + '問）</td><td class="r"><button class="chip" data-tag="' + esc(w.k) + '">練習</button></td></tr>';
   }).join('') + '</table>' : '<p class="muted">各項目を2問以上解くと表示されます。</p>';
   const partRows = Object.keys(PART_NAME).filter((k) => byPart[k]).map((k) => '<div class="spread"><span>' + PART_NAME[k] + '</span><span>' + byPart[k][0] + '問・' + pct(byPart[k][1], byPart[k][0]) + '</span></div>').join('') || '<p class="muted">まだ記録がありません。</p>';
-  const dueTotal = Object.keys(S.items).filter(isDue).length;
+  const dueTotal = dueCount();
   view('<h1>記録</h1>' +
     '<div class="card stat-grid"><div class="stat"><div class="v">' + t.n + '</div><div class="k">今日の問題数</div></div><div class="stat"><div class="v">' + pct(t.c, t.n) + '</div><div class="k">今日の正答率</div></div><div class="stat"><div class="v">' + dueTotal + '</div><div class="k">今日の復習</div></div></div>' +
     '<h2>日ごとの問題数と正答率（14日）</h2><div class="card"><div class="chart">' + chart + '</div></div>' +
@@ -924,7 +967,8 @@ function renderStats() {
     '<p class="muted small">問題数：Part 5 ' + DB.p5.length + '問／長文 ' + DB.sets.length + 'セット（' + DB.sets.reduce((s, x) => s + x.qs.length, 0) + '問）／リスニング ' + (DB.p2.length + DB.p3.reduce((s, x) => s + x.qs.length, 0)) + '問／アプリの版：v' + APP_VERSION + '</p>');
   document.querySelectorAll('[data-tag]').forEach((b) => b.onclick = () => {
     const tag = b.dataset.tag;
-    const units = tag.startsWith('rd/') ? pickSets(DB.sets, 2, (s) => s.qs.some((q) => q.tag === tag)).map(unitOf) : pickP5(10, (q) => q.tag === tag).map(unitOf);
+    let units = tag.startsWith('rd/') ? pickSets(DB.sets, 2, (s) => s.qs.some((q) => q.tag === tag)).map(unitOf) : pickP5(10, (q) => q.tag === tag).map(unitOf);
+    if (!units.length) units = shuffle(DB.weak.p5.filter((q) => q.tag === tag)).slice(0, 10).map((q) => unitOf(q.id)); // 弱点集中コースにしかない項目
     startSession('苦手：' + tag.split('/')[1], units, { tab: 'stats' });
   });
   $('#exp').onclick = exportJSON;

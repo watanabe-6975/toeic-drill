@@ -30,6 +30,8 @@ from collections import Counter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
+COURSES_P5 = {"w1", "w2"}  # 弱点集中コース（Part 5）
+COURSES_RD = {"w3": "p6", "w4": "p7"}  # 弱点集中コース（長文）とその type
 CATS = {"pos": "品詞", "tense": "時制・態", "prep": "前置詞", "conj": "接続詞", "rel": "関係詞", "usage": "語法"}
 errors = []
 
@@ -86,16 +88,18 @@ def terms_in(where, text):
 
 # ---------- Part 5 ----------
 p5 = []
-for f in ["p5_pos.js", "p5_tense.js", "p5_prep.js", "p5_conj.js", "p5_rel.js", "p5_usage.js"]:
+for f in ["p5_pos.js", "p5_tense.js", "p5_prep.js", "p5_conj.js", "p5_rel.js", "p5_usage.js", "p5_weak.js"]:
     for i, it in enumerate(load(f, "P5")):
         p5.append((f"{f}#{i + 1}", it))
 seen_sent = {}
 tag_count = Counter()
 for where, it in p5:
-    if not (isinstance(it, list) and len(it) == 5):
-        err(where, "形式が [タグ, 問題文, 選択肢, 解説, 日本語訳] ではない")
+    if not (isinstance(it, list) and len(it) in (5, 6)):
+        err(where, "形式が [タグ, 問題文, 選択肢, 解説, 日本語訳(, コース)] ではない")
         continue
-    tag, s, opts, ex, ja = it
+    if len(it) == 6 and it[5] not in COURSES_P5:
+        err(where, f"コースは {sorted(COURSES_P5)} のどれか: {it[5]}")
+    tag, s, opts, ex, ja = it[:5]
     ja_ok(where, ja)
     if not re.fullmatch(r"[a-z]+/[^/]+", tag) or tag.split("/")[0] not in CATS:
         err(where, f"タグの形式が不正: {tag}")
@@ -129,7 +133,7 @@ for where, it in p5:
 
 # ---------- 長文 ----------
 sets = [(f"reading_p6.js#{i + 1}", r) for i, r in enumerate(load("reading_p6.js", "READING"))]
-for f in ("reading_p7.js", "reading_p7b.js", "reading_p7m.js", "reading_p7f.js", "reading_p7f2.js", "reading_p7f3.js", "reading_p7mf.js", "reading_p7mf2.js"):
+for f in ("reading_p7.js", "reading_p7b.js", "reading_p7m.js", "reading_p7f.js", "reading_p7f2.js", "reading_p7f3.js", "reading_p7mf.js", "reading_p7mf2.js", "reading_weak.js"):
     sets += [(f"{f}#{i + 1}", r) for i, r in enumerate(load(f, "READING"))]
 titles = set()
 for where, r in sets:
@@ -166,6 +170,8 @@ for where, r in sets:
             ja_ok(f"{where} 文書{k + 1}", t, "文書の訳")
     if r.get("type") not in ("p6", "p7"):
         err(where, "type は p6 か p7")
+    if "course" in r and COURSES_RD.get(r["course"]) != r.get("type"):
+        err(where, f"course は w3（Part 6）か w4（Part 7）: {r['course']}")
     if r.get("full"):
         words = len(r["text"].split())
         need = {2: 350, 3: 450}.get(len(docs), 0) if docs else {2: 100, 3: 150, 4: 250}.get(len(r["qs"]), 250)
